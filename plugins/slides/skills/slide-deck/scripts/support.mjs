@@ -91,7 +91,7 @@ export class Report {
   }
 }
 
-const VALUE_KEYS = /^(report|channel|scope|id|out|output|book|only|report-dir|before|after|post-id|hash)$/;
+const VALUE_KEYS = /^(report|channel|scope|id|out|output|book|only|report-dir|before|after|post-id|hash|density-legacy)$/;
 
 export function parseArgs(argv = process.argv.slice(2)) {
   const flags = new Set();
