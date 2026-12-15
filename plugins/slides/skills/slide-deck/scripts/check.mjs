@@ -349,6 +349,8 @@ if (isMain(import.meta.url)) {
   const args = parseArgs();
   const report = new Report('slides');
   const topics = args.positional.length ? args.positional : listTopics();
+  // Run from the wrong place, the tools see no topic at all; that must fail, not pass with nothing checked.
+  if (!topics.length) report.error(SLIDES_DIR, 'SL0', `題材が 1 つもありません(${path.join(ROOT, SLIDES_DIR)})。スライドを置くリポジトリのルートで実行するか、--root=<dir> を渡します`);
   const densityLegacy = (args.values.get('density-legacy') || '').split(',').filter(Boolean);
   for (const topic of topics) {
     if (!listTopics().includes(topic)) {

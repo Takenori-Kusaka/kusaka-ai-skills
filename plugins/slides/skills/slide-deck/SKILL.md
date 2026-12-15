@@ -8,6 +8,8 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 
 道具は、この SKILL.md と同じフォルダの `scripts/` にある。以下では `<scripts>` と書く。利用する側のリポジトリに写したときは `.claude/skills/slide-deck/scripts`、プラグインで入れたときは `${CLAUDE_PLUGIN_ROOT}/skills/slide-deck/scripts` である。コマンドは、スライドを置くリポジトリのルートで実行する。
 
+利用する側のリポジトリに、スライドの決まりの文書(何をコミットするか、公開、埋め込み、査読の記録、PR など。AGENTS.md や docs から指される)があれば、手順 1 の前に読む。このスキルの文面とぶつかるときは、そちらを優先する。
+
 ## 使う場面と、使わない場面
 
 使う場面:

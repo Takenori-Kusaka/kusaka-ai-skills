@@ -11,7 +11,7 @@
 //   (人の記号を添え、生成りの文字は太字 18pt 以上) / 千歳緑 = 成立 / 黄土 = 注意・暫定 / 弁柄 = 禁止 / 墨 = 本文と補足
 // 表紙・扉・最終ページも藍の全面・柱・帯を使いません。丹を強調や注意に使いません。純白と純黒、斜体も使いません(check.mjs の SL6)。
 //
-// 配置の数値(LAYOUT)は references/authoring.md の表と同じ値です。変えるときは両方を直します。
+// 配置の数値(LAYOUT)の正本はこのファイルです。references/authoring.md の表はキーと意味だけを書くので、キーを変えたら表も直します。
 
 import fs from 'node:fs';
 import path from 'node:path';
