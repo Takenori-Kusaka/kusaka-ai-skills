@@ -1,0 +1,508 @@
+{
+ "aws.lambda": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "lambda",
+  "category": "compute"
+ },
+ "aws.ec2": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "ec2",
+  "category": "compute"
+ },
+ "aws.fargate": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "fargate",
+  "category": "compute"
+ },
+ "aws.ecs": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "ecs",
+  "category": "compute"
+ },
+ "aws.eks": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "eks",
+  "category": "compute"
+ },
+ "aws.ecr": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "ecr",
+  "category": "compute"
+ },
+ "aws.batch": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "batch",
+  "category": "compute"
+ },
+ "aws.app_runner": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "app_runner",
+  "category": "compute"
+ },
+ "aws.dynamodb": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "dynamodb",
+  "category": "database"
+ },
+ "aws.rds": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "rds",
+  "category": "database"
+ },
+ "aws.aurora": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "aurora",
+  "category": "database"
+ },
+ "aws.elasticache": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "elasticache",
+  "category": "database"
+ },
+ "aws.timestream": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "timestream",
+  "category": "database"
+ },
+ "aws.redshift": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "redshift",
+  "category": "database"
+ },
+ "aws.api_gateway": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "api_gateway",
+  "category": "network"
+ },
+ "aws.cloudfront": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "cloudfront",
+  "category": "network"
+ },
+ "aws.route_53": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "route_53",
+  "category": "network"
+ },
+ "aws.elastic_load_balancing": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "elastic_load_balancing",
+  "category": "network"
+ },
+ "aws.vpc": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "vpc",
+  "category": "network"
+ },
+ "aws.kinesis_data_streams": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "kinesis_data_streams",
+  "category": "analytics"
+ },
+ "aws.kinesis_data_firehose": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "kinesis_data_firehose",
+  "category": "analytics"
+ },
+ "aws.glue": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "glue",
+  "category": "analytics"
+ },
+ "aws.athena": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "athena",
+  "category": "analytics"
+ },
+ "aws.quicksight": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "quicksight",
+  "category": "analytics"
+ },
+ "aws.sqs": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "sqs",
+  "category": "integration"
+ },
+ "aws.sns": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "sns",
+  "category": "integration"
+ },
+ "aws.eventbridge": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "eventbridge",
+  "category": "integration"
+ },
+ "aws.step_functions": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "step_functions",
+  "category": "integration"
+ },
+ "aws.appsync": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "appsync",
+  "category": "integration"
+ },
+ "aws.mq": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "mq",
+  "category": "integration"
+ },
+ "aws.s3": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "s3",
+  "category": "storage"
+ },
+ "aws.elastic_file_system": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "elastic_file_system",
+  "category": "storage"
+ },
+ "aws.backup": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "backup",
+  "category": "storage"
+ },
+ "aws.waf": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "waf",
+  "category": "security"
+ },
+ "aws.cognito": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "cognito",
+  "category": "security"
+ },
+ "aws.secrets_manager": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "secrets_manager",
+  "category": "security"
+ },
+ "aws.key_management_service": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "key_management_service",
+  "category": "security"
+ },
+ "aws.identity_and_access_management": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "identity_and_access_management",
+  "category": "security"
+ },
+ "aws.certificate_manager": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "certificate_manager",
+  "category": "security"
+ },
+ "aws.cloudwatch": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "cloudwatch",
+  "category": "management"
+ },
+ "aws.cloudtrail": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "cloudtrail",
+  "category": "management"
+ },
+ "aws.systems_manager": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "systems_manager",
+  "category": "management"
+ },
+ "aws.iot_core": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "iot_core",
+  "category": "iot"
+ },
+ "aws.sagemaker": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "sagemaker",
+  "category": "ml"
+ },
+ "aws.bedrock": {
+  "lib": "aws4",
+  "form": "service",
+  "shape": "bedrock",
+  "category": "ml"
+ },
+ "aws.res.lambda_function": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "lambda_function",
+  "category": "compute"
+ },
+ "aws.res.rds_instance": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "rds_instance",
+  "category": "database"
+ },
+ "aws.res.table": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "table",
+  "category": "database"
+ },
+ "aws.res.application_load_balancer": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "application_load_balancer",
+  "category": "network"
+ },
+ "aws.res.network_load_balancer": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "network_load_balancer",
+  "category": "network"
+ },
+ "aws.res.internet_gateway": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "internet_gateway",
+  "category": "network"
+ },
+ "aws.res.nat_gateway": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "nat_gateway",
+  "category": "network"
+ },
+ "aws.res.endpoints": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "endpoints",
+  "category": "network"
+ },
+ "aws.res.queue": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "queue",
+  "category": "integration"
+ },
+ "aws.res.topic": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "topic",
+  "category": "integration"
+ },
+ "aws.res.bucket": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "bucket",
+  "category": "storage"
+ },
+ "aws.res.cloudwatch_logs": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "cloudwatch_logs",
+  "category": "management"
+ },
+ "aws.res.sensor": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "sensor",
+  "category": "iot"
+ },
+ "aws.res.users": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "users",
+  "category": "general"
+ },
+ "aws.res.user": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "user",
+  "category": "general"
+ },
+ "aws.res.client": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "client",
+  "category": "general"
+ },
+ "aws.res.mobile_client": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "mobile_client",
+  "category": "general"
+ },
+ "aws.res.traditional_server": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "traditional_server",
+  "category": "general"
+ },
+ "aws.res.internet": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "internet",
+  "category": "general"
+ },
+ "aws.res.generic_database": {
+  "lib": "aws4",
+  "form": "resource",
+  "shape": "generic_database",
+  "category": "general"
+ },
+ "gcp.cloud_run": {
+  "lib": "gcp2",
+  "shape": "cloud_run"
+ },
+ "gcp.cloud_functions": {
+  "lib": "gcp2",
+  "shape": "cloud_functions"
+ },
+ "gcp.compute_engine": {
+  "lib": "gcp2",
+  "shape": "compute_engine"
+ },
+ "gcp.container_engine": {
+  "lib": "gcp2",
+  "shape": "container_engine"
+ },
+ "gcp.app_engine": {
+  "lib": "gcp2",
+  "shape": "app_engine"
+ },
+ "gcp.cloud_sql": {
+  "lib": "gcp2",
+  "shape": "cloud_sql"
+ },
+ "gcp.cloud_spanner": {
+  "lib": "gcp2",
+  "shape": "cloud_spanner"
+ },
+ "gcp.cloud_bigtable": {
+  "lib": "gcp2",
+  "shape": "cloud_bigtable"
+ },
+ "gcp.cloud_datastore": {
+  "lib": "gcp2",
+  "shape": "cloud_datastore"
+ },
+ "gcp.cloud_memorystore": {
+  "lib": "gcp2",
+  "shape": "cloud_memorystore"
+ },
+ "gcp.cloud_storage": {
+  "lib": "gcp2",
+  "shape": "cloud_storage"
+ },
+ "gcp.bigquery": {
+  "lib": "gcp2",
+  "shape": "bigquery"
+ },
+ "gcp.cloud_pubsub": {
+  "lib": "gcp2",
+  "shape": "cloud_pubsub"
+ },
+ "gcp.cloud_dataflow": {
+  "lib": "gcp2",
+  "shape": "cloud_dataflow"
+ },
+ "gcp.cloud_scheduler": {
+  "lib": "gcp2",
+  "shape": "cloud_scheduler"
+ },
+ "gcp.cloud_tasks": {
+  "lib": "gcp2",
+  "shape": "cloud_tasks"
+ },
+ "gcp.cloud_load_balancing": {
+  "lib": "gcp2",
+  "shape": "cloud_load_balancing"
+ },
+ "gcp.cloud_cdn": {
+  "lib": "gcp2",
+  "shape": "cloud_cdn"
+ },
+ "gcp.cloud_armor": {
+  "lib": "gcp2",
+  "shape": "cloud_armor"
+ },
+ "gcp.cloud_dns": {
+  "lib": "gcp2",
+  "shape": "cloud_dns"
+ },
+ "gcp.cloud_nat": {
+  "lib": "gcp2",
+  "shape": "cloud_nat"
+ },
+ "gcp.virtual_private_cloud": {
+  "lib": "gcp2",
+  "shape": "virtual_private_cloud"
+ },
+ "gcp.identity_aware_proxy": {
+  "lib": "gcp2",
+  "shape": "identity_aware_proxy"
+ },
+ "gcp.cloud_iam": {
+  "lib": "gcp2",
+  "shape": "cloud_iam"
+ },
+ "gcp.key_management_service": {
+  "lib": "gcp2",
+  "shape": "key_management_service"
+ },
+ "gcp.container_registry": {
+  "lib": "gcp2",
+  "shape": "container_registry"
+ },
+ "gcp.logging": {
+  "lib": "gcp2",
+  "shape": "logging"
+ },
+ "gcp.cloud_iot_core": {
+  "lib": "gcp2",
+  "shape": "cloud_iot_core"
+ },
+ "gcp.cloud_endpoints": {
+  "lib": "gcp2",
+  "shape": "cloud_endpoints"
+ }
+}

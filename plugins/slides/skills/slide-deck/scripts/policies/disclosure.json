@@ -1,0 +1,7 @@
+{
+  "//": "check.mjs の SL11 が使う型の既定。利用する側に lint/policies/disclosure.json があれば、そちらが使われる",
+  "notice": {
+    "description": "表紙に置く、生成AIの利用の開示の 1 文",
+    "pattern": "生成AI[^。\\n]{0,60}(確認|検証)"
+  }
+}

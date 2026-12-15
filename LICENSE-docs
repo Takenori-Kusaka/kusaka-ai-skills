@@ -1,0 +1,17 @@
+# 文書のライセンス
+
+このリポジトリの文書(`*.md`、各スキルの `references/` と `assets/` の文書と図)は、
+Creative Commons Attribution 4.0 International (CC BY 4.0) で提供します。
+
+Copyright (c) 2026 Takenori Kusaka
+
+全文: https://creativecommons.org/licenses/by/4.0/legalcode.ja
+要約: https://creativecommons.org/licenses/by/4.0/deed.ja
+
+出典の表記の例:
+
+> kusaka-ai-skills (c) 2026 Takenori Kusaka / CC BY 4.0
+
+コード(各スキルの `scripts/`、リポジトリの `scripts/`、設定のファイル)は MIT License です。`LICENSE` を見てください。
+
+図の中の、提供元のアイコンは、このライセンスの対象ではありません。アイコンの権利は、それぞれの提供元にあります。

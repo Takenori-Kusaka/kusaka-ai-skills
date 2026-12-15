@@ -1,0 +1,7 @@
+{
+  "name": "review",
+  "description": "成果物を人に見せる前に、経緯を知らない読み手の目と、人がまだ見ていない所の棚卸しで確かめる",
+  "version": "0.1.0",
+  "author": { "name": "Takenori Kusaka" },
+  "license": "MIT"
+}

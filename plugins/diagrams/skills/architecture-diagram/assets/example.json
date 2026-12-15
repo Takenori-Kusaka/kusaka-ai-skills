@@ -1,0 +1,64 @@
+{
+  "pages": [
+    {
+      "title": "計測値の取り込みと保管",
+      "subtitle": "AWS IoT Core + Amazon Kinesis Data Streams + AWS Lambda + Amazon Timestream",
+      "groups": [
+        {"id": "site", "label": "工場", "kind": "generic"},
+        {"id": "cloud", "label": "AWS Cloud", "kind": "aws-cloud"},
+        {"id": "region", "label": "リージョン", "kind": "aws-region", "parent": "cloud"}
+      ],
+      "nodes": [
+        {"id": "sensor", "label": "温度のセンサー", "icon": "aws.res.sensor", "group": "site", "col": 0, "row": 1},
+        {"id": "iot", "label": "AWS IoT Core", "icon": "aws.iot_core", "group": "region", "col": 1, "row": 1},
+        {"id": "stream", "label": "Amazon Kinesis Data Streams", "icon": "aws.kinesis_data_streams", "group": "region", "col": 2, "row": 1},
+        {"id": "fn", "label": "AWS Lambda の関数", "sub": "(整形)", "icon": "aws.res.lambda_function", "group": "region", "col": 3, "row": 1},
+        {"id": "tsdb", "label": "Amazon Timestream", "icon": "aws.timestream", "group": "region", "col": 4, "row": 1},
+        {"id": "raw", "label": "Amazon S3 のバケット", "sub": "(元の値)", "icon": "aws.res.bucket", "group": "region", "col": 2, "row": 0},
+        {"id": "logs", "label": "Amazon CloudWatch Logs", "icon": "aws.res.cloudwatch_logs", "group": "region", "col": 4, "row": 0},
+        {"id": "board", "label": "監視の画面", "icon": "custom", "col": 5, "row": 1},
+        {"id": "operator", "label": "設備の担当者", "icon": "actor", "col": 6, "row": 1},
+        {"id": "weather", "label": "気象のデータの提供元", "icon": "external", "col": 5, "row": 0}
+      ],
+      "lines": {"store": {"label": "保管と記録", "color": "#B45309"}},
+      "edges": [
+        {"from": "sensor", "to": "iot", "step": 1, "label": "MQTT", "flow": "センサーが、計測値を送る"},
+        {"from": "iot", "to": "stream", "step": 2, "flow": "IoT Core のルールが、計測値をストリームに書く"},
+        {"from": "stream", "to": "fn", "step": 3, "flow": "関数が、ストリームから計測値を読む"},
+        {"from": "fn", "to": "tsdb", "step": 4, "flow": "関数が、整形した値を Timestream に書く"},
+        {"from": "board", "to": "tsdb", "step": 5, "label": "問い合わせ", "flow": "監視の画面が、Timestream に問い合わせる"},
+        {"from": "operator", "to": "board"},
+        {"from": "fn", "to": "raw", "kind": "store", "label": "元の値"},
+        {"from": "fn", "to": "logs", "kind": "store", "label": "ログ"},
+        {"from": "fn", "to": "weather", "label": "外気温の取得", "status": "unconfirmed"}
+      ],
+      "notes": ["VPC は、無い"]
+    },
+    {
+      "title": "夜間の売上の集計",
+      "subtitle": "Cloud Scheduler + Cloud Run + Cloud Storage + BigQuery",
+      "groups": [
+        {"id": "project", "label": "Google Cloud(プロジェクト)", "kind": "gcp-project"},
+        {"id": "region", "label": "リージョン", "kind": "gcp-region", "parent": "project"}
+      ],
+      "nodes": [
+        {"id": "pos", "label": "店舗の販売の管理", "icon": "external", "col": 0, "row": 0},
+        {"id": "bucket", "label": "Cloud Storage", "sub": "(売上のファイル)", "icon": "gcp.cloud_storage", "group": "region", "col": 1, "row": 0},
+        {"id": "timer", "label": "Cloud Scheduler", "icon": "gcp.cloud_scheduler", "group": "region", "col": 1, "row": 1},
+        {"id": "job", "label": "Cloud Run", "sub": "(集計のジョブ)", "icon": "gcp.cloud_run", "group": "region", "col": 2, "row": 1},
+        {"id": "dwh", "label": "BigQuery", "icon": "gcp.bigquery", "group": "region", "col": 3, "row": 1},
+        {"id": "log", "label": "Cloud Logging", "icon": "gcp.logging", "group": "region", "col": 3, "row": 0},
+        {"id": "analyst", "label": "分析の担当者", "icon": "actor", "col": 4, "row": 1}
+      ],
+      "edges": [
+        {"from": "pos", "to": "bucket", "step": 1, "flow": "店舗の販売の管理が、1 日分の売上のファイルを置く"},
+        {"from": "timer", "to": "job", "step": 2, "flow": "Cloud Scheduler が、夜間に、集計のジョブを起動する"},
+        {"from": "job", "to": "bucket", "step": 3, "label": "読む", "flow": "ジョブが、売上のファイルを読む"},
+        {"from": "job", "to": "dwh", "step": 4, "label": "書く", "flow": "ジョブが、集計の結果を BigQuery に書く"},
+        {"from": "analyst", "to": "dwh", "step": 5, "flow": "分析の担当者が、BigQuery に問い合わせる"},
+        {"from": "job", "to": "log", "kind": "sub", "label": "ログ"}
+      ],
+      "notes": []
+    }
+  ]
+}

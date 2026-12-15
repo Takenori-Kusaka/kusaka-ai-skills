@@ -1,0 +1,29 @@
+{
+  "name": "kusaka-ai-skills",
+  "description": "AI と進める仕事で使う、手順と道具のスキル。構成図、成果物の確認、費用と比較と引き渡し、スライド",
+  "owner": {
+    "name": "takenori-kusaka"
+  },
+  "plugins": [
+    {
+      "name": "diagrams",
+      "source": "./plugins/diagrams",
+      "description": "システムの構成図を、提供元の公式のアイコンを使って、定義のファイルから draw.io で作る"
+    },
+    {
+      "name": "review",
+      "source": "./plugins/review",
+      "description": "成果物を人に見せる前に、経緯を知らない読み手の目と、人がまだ見ていない所の棚卸しで確かめる"
+    },
+    {
+      "name": "delivery",
+      "source": "./plugins/delivery",
+      "description": "仕事の区切りで使う。費用と ROI の集計、比較の資料、外に渡す前の確認、振り返りの材料の収集"
+    },
+    {
+      "name": "slides",
+      "source": "./plugins/slides",
+      "description": "説明のスライドを、コードから組み立て、検査し、書き出す"
+    }
+  ]
+}

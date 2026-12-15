@@ -1,0 +1,22 @@
+{
+  "_note": "これは形を示す例で、モデルの名前も単価も架空の値。使う前に、提供元の料金の頁で、使ったモデルの単価を確かめて、書き換える。確かめた日と頁を _checked に書く。",
+  "_checked": "<確かめた日> <確かめた頁の題>",
+  "currency": "USD",
+  "per_tokens": 1000000,
+  "models": {
+    "example-large-*": {
+      "input": 10.0,
+      "output": 50.0,
+      "cache_read": 1.0,
+      "cache_write_5m": 12.5,
+      "cache_write_1h": 20.0
+    },
+    "example-small-*": {
+      "input": 1.0,
+      "output": 5.0,
+      "cache_read": 0.1,
+      "cache_write_5m": 1.25,
+      "cache_write_1h": 2.0
+    }
+  }
+}

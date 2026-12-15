@@ -1,0 +1,7 @@
+{
+  "name": "diagrams",
+  "description": "システムの構成図を、提供元の公式のアイコンを使って、定義のファイルから draw.io で作る",
+  "version": "0.1.0",
+  "author": { "name": "Takenori Kusaka" },
+  "license": "MIT"
+}

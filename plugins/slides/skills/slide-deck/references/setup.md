@@ -1,0 +1,107 @@
+# 準備 ― 依存、置き場、設定、コマンド
+
+手順 1 で読む。道具が何を前提にしているかを、ここにまとめる。
+
+## 1. 依存
+
+| もの | 使う道具 | 入れ方 |
+| --- | --- | --- |
+| Node.js 20 以上 | `.mjs` の全部 | ― |
+| `pptxgenjs`、`jszip` | `build.mjs`(組み立て、テーマの書き込み)、`text.mjs --pptx` | 利用する側のリポジトリで `npm i -D pptxgenjs jszip react react-dom react-icons sharp` |
+| `react`、`react-dom`、`react-icons`、`sharp` | `build.mjs`(アイコンを画像にする)、`pick.mjs`(画像を縮める) | 同上 |
+| PowerShell と PowerPoint(Windows) | `qa.ps1`、`export.ps1`(PowerPoint の COM を使う) | PowerPoint の入った Windows でだけ動く |
+| kusaka-brand のトークンの写し | `.mjs` の全部(色、文字の大きさ、密度の上限を読む) | 2 節 |
+| 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体の名前は `lib.mjs` の `DEFAULT_FONTS`。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
+
+- `check.mjs`、`text.mjs`、`meta.mjs` は、アイコンを描かない。ただし `pptxgenjs` は要る
+- npm のパッケージは、**スライドを置くリポジトリの `node_modules`** から読む。道具の置き場(写し、プラグイン)には依らない
+- LibreOffice は使わない。PowerPoint が無い環境では、組み立てと原稿の検査までが動く
+
+## 2. ブランドのトークンの写し
+
+見た目の定義(色、書体、版面、密度)の正本は kusaka-brand である。このスキルは、値を持たない。道具は、利用する側のリポジトリにある写しから読む。
+
+- 読むファイル: `brand/dist/tokens.flat.json`。環境変数 `SLIDES_TOKENS` で、ルートからの相対のパスを変えられる
+- 読むトークン: `slide.color.*`、`slide.fontSize.*`、`slide.density.*`、`color.*`。`slide.*` を含まない版の写しでは、組み立てが止まる
+- 版面・型・部品・密度の規則の文書は、kusaka-brand の `brand/08-slides.md` と `brand/09-calm.md` である。写しには含まれないので、kusaka-brand で読む
+- 写しの版は、利用する側の `brand/manifest.json` で確かめる。写しを、利用する側で直さない
+
+## 3. 置き場と、場所の設定
+
+道具は、「スライドを置くリポジトリのルート」を基準に動く。ルートは次の順で決まる。
+
+1. 引数 `--root=<dir>`(`.ps1` は `-Root <dir>`)
+2. 環境変数 `SLIDES_ROOT`
+3. コマンドを実行した場所
+
+| もの | 場所(ルートからの相対) | コミット |
+| --- | --- | --- |
+| 題材の設定、原稿 | `slides/<題材>/deck.json`、`slides/<題材>/deck/pNN.mjs` | する |
+| メタ情報 | `slides/<題材>/meta.json`(`meta.mjs` が書く) | する |
+| 題材の共通ファイル、点検の記録 | `slides/<題材>/*.md`、`slides/<題材>/reviews/` | する(端末のパスを書かない) |
+| 記事などに貼る数枚の画像 | `images/slides/<題材>/sNNN.png`、`picked.json`(`pick.mjs` が書く) | する |
+| pptx、PDF、全枚の画像、書き出した文 | `.tmp/slides/<題材>/` | **しない**(`.gitignore` に `.tmp/` を入れる) |
+| 表現と開示の型(任意) | `lint/policies/expressions.json`、`lint/policies/disclosure.json` | 利用する側にあれば、それを使う。無ければ、同梱の `scripts/policies/` を使う |
+
+出力物をコミットしないのは、原稿から作り直せるものを二重に持つと、どちらが新しいか分からなくなるためである。代わりに `meta.json` が、どの原稿から、何枚の、どの版の文書に基づくスライドを書き出したかを記録する。
+
+## 4. `deck.json`(題材の設定)
+
+| キー | 意味 |
+| --- | --- |
+| `title`・`subtitle`・`subject` | 表紙の題と副題、pptx のプロパティ |
+| `footer` | 内容のスライドの左下の 1 行。元の文書の版と時点を入れる |
+| `refs` | 根拠の行のラベル。`[{ "key": "std", "label": "標準本文" }]`。根拠の種類を 1〜3 個決める。無いキーを原稿に書くと、組み立てが止まる |
+| `stages` | 全体の中の位置を示すチップ。配列で定義したときだけ出る |
+| `titleMax`・`leadMax`・`notesMin`・`notesMax`・`refMax` | 題・リード・発表者ノート・根拠の行の字数の閾値の上書き |
+| `fonts` | 書体の上書き(`head`・`body`・`mono`) |
+| `parts` | Part の順を明示したいときだけ。無ければ `deck/p*.mjs` の名前の順 |
+| `signature` | 等幅の署名の行。無ければ出ない |
+| `coverFigure` | 表紙と最終ページの図。`{ "steps": [{ "t": "名前", "kind": "human" か "machine" } を 4 つ], "gates": 0〜3 }`。無ければ図を描かない |
+| `reader` | SL12〜SL14 の閾値の上書き。`{ "faceMin", "proseMin", "notesExplain", "knownTerms": [説明の要らない略語] }` |
+| `density` | SL15・SL16 の上限の上書き(`slide.density.*` のキーの名前で) |
+
+## 5. `meta.json`
+
+`node <scripts>/meta.mjs <題材>` が書く。手で書くのは、次の 4 つの欄だけである(`--set <欄>=<値>` で入れる)。
+
+| 欄 | 書くこと |
+| --- | --- |
+| `status` | `draft`(執筆中)→ `ready`(点検と照合を終えた)→ `published`(公開した)。`ready` 以降は、検査の一部が警告からエラーに変わる |
+| `canon` | 元の文書の名前、リポジトリ、パス、版(コミット)、確認日 |
+| `license` | 元の文書のライセンス、出典の表示、改変の内容 |
+| `docswell` | 公開した URL と ID、公開日、差し替えの日。URL は Docswell の形だけを受け付ける。`published` には URL が要る |
+
+## 6. コマンド
+
+```bash
+node <scripts>/build.mjs <題材> [--part pNN] [--check]   # pptx と slidemap.txt を .tmp/slides/<題材>/ に書く
+node <scripts>/check.mjs [<題材>…] [--human] [--strict]  # 原稿の検査(references/checks.md)
+node <scripts>/text.mjs <題材> [--pptx <path>]            # スライドごとの文を deck_text.md に書く(照合の入力)
+node <scripts>/meta.mjs <題材> [--check | --exported | --set <欄>=<値>]
+node <scripts>/pick.mjs <題材> <番号>…                    # 書き出した画像から数枚を images/slides/<題材>/ に写す
+powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <題材> [-Part pNN]   # 画像(1600×900)と overflow.txt
+powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>           # PDF と画像(2560×1440)
+```
+
+- どの `.mjs` も `--help` を持つ
+- `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない
+- `.ps1` には、Windows の形の絶対パスが要る。WSL の中の場所(`\\wsl.localhost\…`)にある pptx は、PowerPoint が開けない。Windows のドライブに置いて実行する
+- **PowerPoint を使う道具は、同時に 1 つだけ動かす。** 道具は終わりに PowerPoint を終了させるので、開いている PowerPoint があれば、先に保存して閉じる
+
+## 7. 例で確かめる
+
+`assets/example/slides/library-reminder/` に、5 枚の例がある(題材は架空)。空のフォルダで、次を実行する。
+
+```bash
+mkdir -p slides brand/dist && cp -r <スキルの場所>/assets/example/slides/library-reminder slides/
+cp <kusaka-brand の写し>/dist/tokens.flat.json brand/dist/
+npm init -y && npm i -D pptxgenjs jszip react react-dom react-icons sharp
+node <scripts>/build.mjs library-reminder --check   # slides 5, content 2, without refs 0, without notes 0, long titles 0
+node <scripts>/meta.mjs library-reminder
+node <scripts>/check.mjs library-reminder           # errors 0, warnings 0
+```
+
+## 8. 出どころ
+
+道具と文書は、同じ持ち主のリポジトリ publishing-hub の `scripts/slides/` と `docs/slides*.md` から移した。元のライセンスは、文書が CC BY 4.0、`scripts/` のコードは MIT としての再利用を認めている。
