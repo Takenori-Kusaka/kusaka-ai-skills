@@ -1,6 +1,6 @@
 {
   "name": "delivery",
-  "description": "仕事の区切りで使う。費用と ROI の集計、比較の資料、外に渡す前の確認、振り返りの材料の収集",
+  "description": "仕事の区切りで使う。費用と ROI の集計、変更の前後の評価、説明の HTML レポート、外に渡す前の確認、振り返りの材料の収集",
   "version": "0.1.0",
   "author": { "name": "Takenori Kusaka" },
   "license": "MIT"

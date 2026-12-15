@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会議室の予約の受付の時間帯(架空の題材)</title>
+<!-- 見た目の値(色、書体、文字の大きさ)は、ここに書かない。kusaka-brand から出したスタイルシートを、次の行で読む -->
+<!-- <link rel="stylesheet" href="brand.css"> -->
+<style>
+/* 構造だけ: 表を横に送れる枠に入れ、狭い画面では 1 字ずつの折り返しにせず横に送る。画像を幅に収める */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; min-width: 32rem; }
+th, td { border: 1px solid; padding: 0.3em 0.6em; vertical-align: top; text-align: left; }
+.num { text-align: right; white-space: nowrap; }
+img, svg { max-width: 100%; height: auto; }
+main { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>昼の時間帯の取り消しが、ほかの時間帯より多い</h1>
+<p>この資料は、html-report のスキルの例のための、架空の題材である。表は <code>source.md</code> から作った。</p>
+
+<h2>1. 時間帯ごとの予約と取り消し</h2>
+<p>12 時〜14 時の取り消しの割合が、表の中で最も高い。</p>
+<!-- table: source.md#時間帯ごとの予約の件数 -->
+
+<h2>2. 見直しの案</h2>
+<p>案は 3 つある。どれを採るかは、この資料では決めない。</p>
+<!-- table: source.md#見直しの案 -->
+
+<h2>3. 確かめたこと、確かめていないこと</h2>
+<ul>
+<li>確かめた: 表が <code>source.md</code> と同じであること(道具で作った)。幅 1280px と 390px で、全ページを画像にして見たこと</li>
+<li>確かめていない: 数字の出どころ(架空の題材のため)</li>
+</ul>
+</main>
+</body>
+</html>

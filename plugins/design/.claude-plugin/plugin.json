@@ -1,0 +1,7 @@
+{
+  "name": "design",
+  "description": "設計の判断を記録し、選択肢を比べる",
+  "version": "0.1.0",
+  "author": { "name": "Takenori Kusaka" },
+  "license": "MIT"
+}
