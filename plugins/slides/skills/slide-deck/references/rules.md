@@ -16,13 +16,13 @@
 
 ## 2. 検査の規則と、出どころ
 
-鳴った規則の行を見て、「正本」の節を読み、「値の置き場」を直すか、原稿を直す。
+検査のメッセージの末尾の「出どころ」は、この表の 2 列と同じものを短く書いたものである。鳴った規則の行を見て、「正本」の節を読み、「値の置き場」を直すか、原稿を直す。
 
 | 規則 | 正本(なぜ、の本文) | 値・型の置き場(変えるならここ) |
 | --- | --- | --- |
 | SL0 組み立てられない・未作成の Part | [setup.md](setup.md) 3・4 節 | `deck.json` の `parts` |
 | SL1 端末のパス | [authoring.md](authoring.md) 1 節「言葉」 | 型 `local_paths`(`expressions.json`) |
-| SL2 複数称・組織称、煽りの語 | brand `02-typography.md` 6 節(一人称)、`03-voice-and-tone.md` 2.2(煽らない) | 型 `corporate_pronouns`・`hype`(`expressions.json`) |
+| SL2 複数称・組織称、煽りの語 | brand `02-typography.md` 6 節(一人称)、`03-voice-and-tone.md` 2.2(煽らない) | 型 `corporate_pronouns`・`hype`(`expressions.json`)。正本の語は `deck.json` の `canonTerms` |
 | SL3 題とリードの字数 | brand `08-slides.md` 5.4(題を先に書く) | トークン `slide.density.titleChars`・`leadChars`、`deck.json` の `titleMax`・`leadMax` |
 | SL4 根拠の行 | brand `08-slides.md` 6.6、[authoring.md](authoring.md) 3 節 | `deck.json` の `refs`・`refMax` |
 | SL5 発表者ノート | [authoring.md](authoring.md) 3 節 | `deck.json` の `notesMin`・`notesMax` |
@@ -36,7 +36,7 @@
 | SL13 説明がノートにしか無い | [authoring.md](authoring.md) 1 節 | `deck.json` の `reader.proseMin`・`notesExplain` |
 | SL14 記号・略号の初出 | [authoring.md](authoring.md) 1 節「言葉」、brand `04-writing-mechanics.md` 5 節 | `deck.json` の `reader.knownTerms`。言い換えは題材の `plain-terms.md` |
 | SL15 密度 | brand `08-slides.md` 7 節、[authoring.md](authoring.md) 1 節「量」 | トークン `slide.density.*`、`deck.json` の `density` |
-| SL16 型の偏り | brand `08-slides.md` 5.1・5.2・8 節、[authoring.md](authoring.md) 1 節「書く前に」 | トークン `slide.density.sameLayoutRunMax`・`sameLayoutShareMax`、`deck.json` の `density` |
+| SL16 型の偏り | brand `08-slides.md` 5.1・5.2・8 節、[authoring.md](authoring.md) 1 節「書く前に」 | トークン `slide.density.sameLayoutRunMax`・`sameLayoutShareMax`、`deck.json` の `density`。続く型の承知は `deck.json` の `accept` |
 
 `qa.ps1` の検出(はみ出し、表の食い込み、重なり、入っていない書体)は [layout-qa.md](layout-qa.md)、配置の数値は [authoring.md](authoring.md) 5 節にある。
 

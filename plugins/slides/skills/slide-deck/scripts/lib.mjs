@@ -378,6 +378,7 @@ export function makeLib(config = {}, opt = {}) {
 
   let curSection = null;
   let role = 'body';
+  let helper = null; // the outermost helper (L.table, L.note, …) that is drawing, so SL15 can say which part of the face is long
   const withRole = (r, fn) => { const prev = role; role = r; try { return fn(); } finally { role = prev; } };
 
   const L = { pres, C, SH, K, HEX, MONO, MUTED: P.muted, BORDER: P.line, LAYOUT, FS, HUMAN_MIN_PT, config, theme, fonts, slides: [], part: null };
@@ -393,7 +394,7 @@ export function makeLib(config = {}, opt = {}) {
     const rec = { n: L.slides.length + 1, part: L.part, section: curSection, kind, title: title || '', lead: null, tag: null, stages: null, refs: null, notes: null, texts: [], tables: [], images: 0, built: [] };
     const addText = s.addText.bind(s);
     s.addText = (text, o = {}) => {
-      if (!(o && o.placeholder === 'title')) { const t = flatten(text); if (t) rec.texts.push({ role, text: t }); }
+      if (!(o && o.placeholder === 'title')) { const t = flatten(text); if (t) rec.texts.push({ role, text: t, h: helper }); }
       return addText(text, o);
     };
     const addTable = s.addTable.bind(s);
@@ -814,9 +815,12 @@ export function makeLib(config = {}, opt = {}) {
   for (const h of ['T', 'note', 'bullets', 'card', 'table', 'flow', 'box', 'arrow', 'stat', 'bar', 'line', 'code', 'image', 'loop']) {
     const fn = L[h];
     L[h] = (s, ...a) => {
-      if (depth === 0 && s && s.rec) s.rec.built.push({ h, ...(MEASURE[h] ? MEASURE[h](...a) : {}) });
+      const top = depth === 0;
+      if (top && s && s.rec) s.rec.built.push({ h, ...(MEASURE[h] ? MEASURE[h](...a) : {}) });
+      const prev = helper;
+      if (top) helper = h;
       depth += 1;
-      try { return fn(s, ...a); } finally { depth -= 1; }
+      try { return fn(s, ...a); } finally { depth -= 1; helper = prev; }
     };
   }
   for (const h of ['content', 'divider', 'cover', 'closing', 'finish', 'refs', 'crumb']) {

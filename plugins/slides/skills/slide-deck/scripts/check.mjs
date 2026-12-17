@@ -13,7 +13,7 @@
 //   SL9  最初が表紙、最後が最終ページ(著者の行)。draft のあいだは警告
 //   SL10 pptxgenjs を直接呼ばない(lib のヘルパーを通らない文字には日本語の禁則の指定が付かない)
 //   SL11 生成AIの利用の開示が表紙にある(文の型は lint/policies/disclosure.json の notice。無ければ同梱の policies/disclosure.json。draft のあいだは警告)
-//   SL12 本文が参照だけのスライド(本文の文が「〜を参照」「詳しくは〜」「(Part 9)」で終わる。面の文が根拠の行より短い)。警告
+//   SL12 本文が参照だけのスライド(本文の文が「〜を参照」「詳しくは〜」で終わる。資料の中の案内「(Part 9)」は除く。面の文が根拠の行より短い)。警告
 //   SL13 説明がノートにしか無いスライド(面の文が短く、ノートが長い。表だけを置いて「なぜ・だから何か」が面に無い)。警告
 //   SL14 初出で定義していない記号・略号(G-3、SG-0、EV-0149、ADR、RACI など)。記号の系統ごとに、最初に出たスライドで警告
 //   SL15 密度の上限(brand/08-slides.md 7 章。面の文字数、1 行の字数、並べる項目、注記、表)。draft のあいだは警告、ready 以降はエラー
@@ -40,16 +40,27 @@ export function expressionRules(policy = readPolicy(EXPRESSIONS)) {
   };
 }
 
-/** SL2 on one text. Returns [{ severity, message }]. */
-export function checkExpressions(text, rules = expressionRules()) {
+/**
+ * SL2 on one text. Returns [{ severity, message }].
+ * canonTerms (deck.json "canonTerms"): words of the source document quoted as they are. A hype pattern whose match lies
+ * inside one of them is not a finding; it is counted in matched so that the output still says it was seen.
+ */
+export function checkExpressions(text, rules = expressionRules(), canonTerms = [], matched = []) {
   const out = [];
+  const inCanon = (m) => canonTerms.find((t) => {
+    for (let i = text.indexOf(t); i >= 0; i = text.indexOf(t, i + 1)) if (i <= m.index && m.index + m[0].length <= i + t.length) return true;
+    return false;
+  });
   for (const re of rules.pronouns) {
     const m = re.exec(text);
     if (m) out.push({ severity: 'error', message: `複数称・組織称「${m[0]}」があります。個人の発信なので「私」「著者」「本標準」「本書」にします` });
   }
   for (const { label, re } of rules.hype) {
     const m = re.exec(text);
-    if (m) out.push({ severity: 'warning', message: `煽りの語(${label})「${m[0]}」があります。正本の語のままなら残し、言い換えで強めたのなら直します` });
+    if (!m) continue;
+    const term = inCanon(m);
+    if (term) { matched.push(term); continue; }
+    out.push({ severity: 'warning', message: `煽りの語(${label})「${m[0]}」があります。正本の語をそのまま引いているなら、deck.json の canonTerms に正本の語(「${m[0]}」を含む句)を足します。言い換えで強めたのなら直します` });
   }
   return out;
 }
@@ -98,7 +109,9 @@ export function faceParts(rec) {
 }
 
 // A sentence that sends the reader elsewhere instead of saying something.
-const REFERRAL_END = /(?:参照(?:のこと|する|してください|します)?|詳しくは[^。]*|詳細は[^。]*|に譲る|に譲ります|を見る|を見てください|で扱う|で扱います|[(（→]\s*Part\s*\d+[^)）]*[)）]?|(?:は|で)\s*Part\s*\d+(?:\s*[(（][^)）]*[)）])?)\s*[。．]?\s*$/;
+// A pointer to another place in the same deck ("(Part 12)", "→ Part 3") is navigation, not a referral: it is not matched.
+// A sentence that only sends the reader there still is ("詳しくは Part 3", "Part 3 で扱う").
+const REFERRAL_END = /(?:参照(?:のこと|する|してください|します)?|詳しくは[^。]*|詳細は[^。]*|に譲る|に譲ります|を見る|を見てください|で扱う|で扱います)\s*[。．]?\s*$/;
 const LABEL_MAX = 8; // short labels such as 「第 1 章」「Part 0」 are not sentences
 
 /** SL12 on one slide record. Returns [{ severity, message }]. */
@@ -145,7 +158,25 @@ export function layoutSignature(rec) {
   return names.length ? names.join('+') : 'text';
 }
 
-/** SL15 on one slide record: one finding that lists every limit the face exceeds. */
+const HELPER_NAMES = { table: '表', note: '注記', card: 'カード', bullets: '箇条書き', flow: '流れ図', box: '図の箱', stat: '数', code: 'コード', T: '文字の箱', bar: 'グラフ', line: 'グラフ', loop: '図', image: '図' };
+
+/** Where the characters on the face are: [{ name, count, chars }] largest first (tables and each helper the Part called). */
+export function densityBreakdown(rec) {
+  const by = new Map();
+  const add = (name, chars, one = true) => {
+    const e = by.get(name) || { name, count: 0, chars: 0 };
+    e.chars += chars;
+    if (one) e.count += 1;
+    by.set(name, e);
+  };
+  rec.tables.forEach((t) => add('表', chars(strip(t.flat(2).filter(Boolean).join('')))));
+  // Body text by the helper that drew it; the number of helpers comes from rec.built (one call may draw several boxes).
+  for (const t of rec.texts.filter((x) => x.role === 'body' && x.h !== 'table')) add(t.h ? HELPER_NAMES[t.h] || t.h : '直接の文字', chars(strip(t.text)), false);
+  for (const b of rec.built || []) if (b.h !== 'table' && by.has(HELPER_NAMES[b.h] || b.h)) by.get(HELPER_NAMES[b.h] || b.h).count += 1;
+  return [...by.values()].filter((e) => e.chars > 0).sort((a, b) => b.chars - a.chars);
+}
+
+/** SL15 on one slide record: one finding that lists every limit the face exceeds, and where the characters are. */
 export function checkDensity(rec, lim = densityLimits(), severity = 'warning') {
   if (rec.kind !== 'content') return [];
   const { cells } = faceParts(rec);
@@ -154,10 +185,11 @@ export function checkDensity(rec, lim = densityLimits(), severity = 'warning') {
   const total = p + chars(strip(cells.join('')));
   const built = rec.built || [];
   const over = [];
-  if (total > lim.charsTotalMax) over.push(`面の文字が ${total} 字(表を含めて ${lim.charsTotalMax} 字まで)`);
-  else if (p > lim.charsMax) over.push(`表を除く文字が ${p} 字(${lim.charsMax} 字まで)`);
+  let countsChars = false;
+  if (total > lim.charsTotalMax) { over.push(`面の文字が ${total} 字(表を含めて ${lim.charsTotalMax} 字まで。${total - lim.charsTotalMax} 字多い)`); countsChars = true; }
+  else if (p > lim.charsMax) { over.push(`表を除く文字が ${p} 字(${lim.charsMax} 字まで。${p - lim.charsMax} 字多い)`); countsChars = true; }
   const wide = built.map((b) => ({ ...b, per: b.w && b.size ? Math.floor((b.w * 72) / b.size) : 0 })).filter((b) => b.per > lim.lineCharsMax && b.chars > b.per).sort((x, y) => y.per - x.per)[0];
-  if (wide) over.push(`1 行が約 ${wide.per} 字の文がある(${lim.lineCharsMax} 字まで。2 段に組むか、図にします)`);
+  if (wide) over.push(`1 行が約 ${wide.per} 字の${HELPER_NAMES[wide.h] || wide.h}がある(${lim.lineCharsMax} 字まで。2 段に組むか、図にします)`);
   const notes = built.filter((b) => b.h === 'note').length;
   if (notes > lim.notesMax) over.push(`注記が ${notes} つ(${lim.notesMax} つまで)`);
   const cards = built.filter((b) => b.h === 'card').length;
@@ -168,16 +200,41 @@ export function checkDensity(rec, lim = densityLimits(), severity = 'warning') {
     if (t.length > lim.tableRowsMax || cols > lim.tableColsMax) over.push(`表が ${t.length} 行 × ${cols} 列(${lim.tableRowsMax} 行 × ${lim.tableColsMax} 列まで)`);
   }
   if (!over.length) return [];
-  return [{ severity, message: `密度の上限を超えています: ${over.join('、')}。文字を小さくして収めず、削る → 図にする → 分ける → 参照資料へ移す、の順に直します(brand/08-slides.md 7.1)` }];
+  const parts = densityBreakdown(rec);
+  const refs = chars(strip(Object.values(rec.refs || {}).join('')));
+  const detail = countsChars && parts.length ? `。内訳: ${parts.map((e) => `${e.name}${e.count > 1 ? ` ${e.count} つ` : ''} ${e.chars} 字`).join('、')}${refs ? `(根拠の行 ${refs} 字と、題・リードは数えない)` : '(題・リードは数えない)'}` : '';
+  return [{ severity, message: `密度の上限を超えています: ${over.join('、')}${detail}。文字を小さくして収めず、削る → 図にする → 分ける → 参照資料へ移す、の順に直します` }];
 }
 
-/** SL16 over a whole deck: runs of one layout, the share of one layout, and the share of slides without a figure. */
-export function checkLayoutVariety(slides, lim = densityLimits()) {
+/**
+ * deck.json "accept": [{ "rule": "SL16", "parts": ["p05"], "reason": "…" }]. Only the run of one layout (SL16) can be
+ * accepted, by Part, with a reason. Returns { accept, problems }.
+ */
+export function readAccept(config) {
+  const problems = [];
+  const accept = [];
+  for (const [i, a] of (Array.isArray(config.accept) ? config.accept : config.accept ? [config.accept] : []).entries()) {
+    const where = `deck.json の accept の ${i + 1} 件目`;
+    if (a?.rule !== 'SL16') { problems.push(`${where}: 承知できるのは SL16(同じ型が続く)だけです(rule: "SL16")`); continue; }
+    if (!Array.isArray(a.parts) || !a.parts.length || a.parts.some((x) => typeof x !== 'string')) { problems.push(`${where}: parts に Part の名前(["p05"])を書きます`); continue; }
+    if (typeof a.reason !== 'string' || [...a.reason.trim()].length < 10) { problems.push(`${where}: reason に、同じ型を続ける理由を 10 字以上で書きます`); continue; }
+    accept.push({ rule: a.rule, parts: a.parts, reason: a.reason.trim() });
+  }
+  return { accept, problems };
+}
+
+/** SL16 over a whole deck: runs of one layout, the share of one layout, and the share of slides without a figure. accepted collects runs inside accepted Parts. */
+export function checkLayoutVariety(slides, lim = densityLimits(), accept = [], accepted = []) {
   const out = [];
   const content = slides.filter((r) => r.kind === 'content');
   let run = [];
   const flush = () => {
-    if (run.length > lim.sameLayoutRunMax) out.push({ severity: 'warning', rec: run[lim.sameLayoutRunMax], message: `同じ型(${layoutSignature(run[0])})の内容のスライドが ${run.length} 枚続いています(S${run[0].n}〜S${run.at(-1).n}。${lim.sameLayoutRunMax} 枚まで)。伝えることの種類(流れ・階層・層・部分と全体・比較・数・要旨)を枚ごとに決め、合う型を選びます(brand/08-slides.md 5.1)` });
+    if (run.length > lim.sameLayoutRunMax) {
+      const ok = accept.find((a) => run.every((r) => a.parts.includes(r.part)));
+      const span = `S${run[0].n}〜S${run.at(-1).n}`;
+      if (ok) accepted.push({ rule: 'SL16', rec: run[lim.sameLayoutRunMax], parts: [...new Set(run.map((r) => r.part))], span, count: run.length, layout: layoutSignature(run[0]), reason: ok.reason });
+      else out.push({ severity: 'warning', rec: run[lim.sameLayoutRunMax], message: `同じ型(${layoutSignature(run[0])})の内容のスライドが ${run.length} 枚続いています(${span}。${lim.sameLayoutRunMax} 枚まで)。伝えることの種類(流れ・階層・層・部分と全体・比較・数・要旨)を枚ごとに決め、合う型を選びます。意図して続けるなら、deck.json の accept に Part と理由を書きます` });
+    }
     run = [];
   };
   for (const rec of slides) {
@@ -190,9 +247,9 @@ export function checkLayoutVariety(slides, lim = densityLimits()) {
     const count = new Map();
     for (const r of content) count.set(layoutSignature(r), (count.get(layoutSignature(r)) || 0) + 1);
     const [sig, n] = [...count].sort((x, y) => y[1] - x[1])[0];
-    if (n / content.length > lim.sameLayoutShareMax) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${n} 枚(${Math.round((n / content.length) * 100)}%)が同じ型(${sig})です(${Math.round(lim.sameLayoutShareMax * 100)}% まで)。全枚を縮小して並べて見ます(sheet.mjs。brand/08-slides.md 5.2)` });
+    if (n / content.length > lim.sameLayoutShareMax) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${n} 枚(${Math.round((n / content.length) * 100)}%)が同じ型(${sig})です(${Math.round(lim.sameLayoutShareMax * 100)}% まで)。全枚を縮小して並べて見ます(sheet.mjs)` });
     const noFigure = content.filter((r) => !(r.built || []).some((b) => FIGURES.has(b.h)) && !r.images).length;
-    if (noFigure / content.length > 0.5) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${noFigure} 枚に図・グラフ・数がありません(文と表とカードだけ)。関係・順序・構造を文で書いていないかを確かめます(brand/08-slides.md 8 章)` });
+    if (noFigure / content.length > 0.5) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${noFigure} 枚に図・グラフ・数がありません(文と表とカードだけ)。関係・順序・構造を文で書いていないかを確かめます` });
   }
   return out;
 }
@@ -258,7 +315,7 @@ export function checkSymbols(slides, opt = READER_DEFAULTS) {
   const out = [];
   for (const [family, st] of seen) {
     if (st.defined) continue;
-    out.push({ severity: 'warning', rec: st.rec, family, message: `記号「${st.token}」(系統 ${family}、${st.uses} 枚で使用)を、初めて出るこのスライドで説明していません。「${st.token}(意味)」のように面で 1 行説明するか、用語の表のスライドを先に置きます。広く知られた略語なら deck.json の reader.knownTerms に足します` });
+    out.push({ severity: 'warning', rec: st.rec, family, message: `直す場所: 広く知られた略語なら deck.json の reader.knownTerms、題材の語なら、このスライドの面(「${st.token}(意味)」の 1 行)か、先に置く用語の表。記号「${st.token}」(系統 ${family}、${st.uses} 枚で使用)を、初めて出るこのスライドで説明していません` });
   }
   return out;
 }
@@ -269,7 +326,28 @@ const lineOfTitle = (src, title) => {
   return i < 0 ? null : src.slice(0, i).split('\n').length;
 };
 
+/** Where each rule comes from and where its value lives (references/rules.md has the same table). Appended to every message. */
+export const RULE_SOURCES = {
+  SL0: 'references/setup.md 3・4 節',
+  SL1: 'references/authoring.md 1 節「言葉」。型は expressions.json の local_paths',
+  SL2: 'kusaka-brand 02-typography.md 6 節・03-voice-and-tone.md 2.2。型は expressions.json、正本の語は deck.json の canonTerms',
+  SL3: 'kusaka-brand 08-slides.md 5.4。値はトークン slide.density.titleChars・leadChars、deck.json の titleMax・leadMax',
+  SL4: 'kusaka-brand 08-slides.md 6.6、references/authoring.md 3 節。値は deck.json の refMax',
+  SL5: 'references/authoring.md 3 節。値は deck.json の notesMin・notesMax',
+  SL6: 'kusaka-brand 02-typography.md 4 節・08-slides.md 4 節',
+  SL7: 'references/setup.md 5 節',
+  SL9: 'kusaka-brand 08-slides.md 5 節・06-identity.md。名乗りは deck.json の author',
+  SL10: 'references/authoring.md 4 節',
+  SL11: 'kusaka-brand 03-voice-and-tone.md 4 節。型は disclosure.json',
+  SL12: 'references/authoring.md 1 節。値は deck.json の reader.faceMin',
+  SL13: 'references/authoring.md 1 節。値は deck.json の reader.proseMin・notesExplain',
+  SL14: 'references/authoring.md 1 節「言葉」、kusaka-brand 04-writing-mechanics.md 5 節',
+  SL15: 'kusaka-brand 08-slides.md 7 節。値はトークン slide.density.*、deck.json の density',
+  SL16: 'kusaka-brand 08-slides.md 5.1・5.2・8 節。値はトークン slide.density.sameLayout*、deck.json の density。承知は deck.json の accept',
+};
+
 export async function checkTopic(topic, report = new Report('slides'), { rules = expressionRules(), densityLegacy = [] } = {}) {
+  report.sources ??= RULE_SOURCES;
   let parts;
   try {
     parts = listParts(topic);
@@ -302,6 +380,10 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
   }
   const { L, config, map } = built;
   const reader = { ...READER_DEFAULTS, ...(config.reader || {}) };
+  const canonTerms = Array.isArray(config.canonTerms) ? config.canonTerms.filter((t) => typeof t === 'string' && t) : [];
+  const canonSeen = [];
+  const { accept, problems: acceptProblems } = readAccept(config);
+  for (const m of acceptProblems) report.error(`${SLIDES_DIR}/${topic}/deck.json`, 'SL16', m);
   const fileOf = (rec) => map.find((m) => m.part === rec.part)?.file || `${SLIDES_DIR}/${topic}/deck`;
   const where = (rec) => `S${rec.n}「${rec.title}」`;
   for (const p of findProblems(L.slides, config)) {
@@ -312,7 +394,7 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
     const f = fileOf(rec);
     const text = slideText(rec);
     const line = lineOfTitle(sources.get(f) || '', rec.title);
-    for (const e of checkExpressions(text, rules)) report.add(e.severity, f, 'SL2', `${where(rec)} ${e.message}`, line);
+    for (const e of checkExpressions(text, rules, canonTerms, canonSeen)) report.add(e.severity, f, 'SL2', `${where(rec)} ${e.message}`, line);
     for (const e of checkReferralOnly(rec, reader)) report.add(e.severity, f, 'SL12', `${where(rec)} ${e.message}`, line);
     for (const e of checkNotesOnly(rec, reader)) report.add(e.severity, f, 'SL13', `${where(rec)} ${e.message}`, line);
   }
@@ -322,10 +404,14 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
     const f = fileOf(rec);
     for (const e of checkDensity(rec, limits, draftNow || densityLegacy.includes(topic) ? 'warning' : 'error')) report.add(e.severity, f, 'SL15', `${where(rec)} ${e.message}`, lineOfTitle(sources.get(f) || '', rec.title));
   }
-  for (const e of checkLayoutVariety(L.slides, limits)) {
+  const accepted = [];
+  for (const e of checkLayoutVariety(L.slides, limits, accept, accepted)) {
     const f = fileOf(e.rec);
     report.add(e.severity, f, 'SL16', `${where(e.rec)} ${e.message}`, lineOfTitle(sources.get(f) || '', e.rec.title));
   }
+  // Accepted runs stay in the output (count, where, reason) so that a new run is not hidden behind them.
+  for (const a of accepted) report.accept(fileOf(a.rec), 'SL16', `${a.parts.join(', ')} ${a.span}: 同じ型(${a.layout})が ${a.count} 枚続く。理由: ${a.reason}`);
+  if (canonSeen.length) report.note(`SL2: 正本の語(deck.json の canonTerms)として照合した煽りの語 ${canonSeen.length} 件(${[...new Set(canonSeen)].join('、')})`);
   for (const e of checkSymbols(L.slides, reader)) {
     const f = fileOf(e.rec);
     report.add(e.severity, f, 'SL14', `${where(e.rec)} ${e.message}`, lineOfTitle(sources.get(f) || '', e.rec.title));
