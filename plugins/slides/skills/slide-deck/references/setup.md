@@ -11,7 +11,7 @@
 | `react`、`react-dom`、`react-icons`、`sharp` | `build.mjs`(アイコンを画像にする)、`pick.mjs`(画像を縮める) | 同上 |
 | PowerShell と PowerPoint(Windows) | `qa.ps1`、`export.ps1`(PowerPoint の COM を使う) | PowerPoint の入った Windows でだけ動く |
 | kusaka-brand のトークンの写し | `.mjs` の全部(色、文字の大きさ、密度の上限を読む) | 2 節 |
-| 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体の名前は `lib.mjs` の `DEFAULT_FONTS`。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
+| 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体は、ブランドのトークン `font.family.heading` の先頭。コードの列だけ BIZ UDGothic(ブランドが定める代わりの書体)。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
 
 - `check.mjs`、`text.mjs`、`meta.mjs` は、アイコンを描かない。ただし `pptxgenjs` は要る
 - npm のパッケージは、**スライドを置くリポジトリの `node_modules`** から読む。道具の置き場(写し、プラグイン)には依らない
@@ -50,6 +50,7 @@
 | キー | 意味 |
 | --- | --- |
 | `title`・`subtitle`・`subject` | 表紙の題と副題、pptx のプロパティ |
+| `author` | 名乗り。`{ "line": "表紙と最終ページの名乗りの行", "name": "pptx の作成者", "links": [{ "label": "GitHub", "url": "…" }] }`。`line` が無いと、表紙と最終ページの組み立てと SL9 の検査が止まる。`links` は最終ページの既定のリンク(3 つまで) |
 | `footer` | 内容のスライドの左下の 1 行。元の文書の版と時点を入れる |
 | `refs` | 根拠の行のラベル。`[{ "key": "std", "label": "標準本文" }]`。根拠の種類を 1〜3 個決める。無いキーを原稿に書くと、組み立てが止まる |
 | `stages` | 全体の中の位置を示すチップ。配列で定義したときだけ出る |
