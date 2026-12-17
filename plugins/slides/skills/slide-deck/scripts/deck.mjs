@@ -10,7 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { ROOT, layoutFrom, makeLib, prepIcons, iconNames } from './lib.mjs';
+import { ROOT, layoutFrom, makeLib, prepIcons, iconNames, fillCanon } from './lib.mjs';
+
+export { fillCanon };
 
 export const SLIDES_DIR = 'slides';
 export const OUT_DIR = '.tmp/slides';
@@ -73,21 +75,35 @@ export function listParts(topic, config = loadConfig(topic)) {
   });
 }
 
-/** Hash of the manuscript: deck.json and every Part file, with line endings normalised. */
-export function sourceHash(topic) {
+/** The canon (source document) fields of meta.json: name, version, commit, confirmedAt … ({} when there is no meta.json). */
+export function readCanon(topic) {
+  const p = abs(`${SLIDES_DIR}/${topic}/meta.json`);
+  if (!fs.existsSync(p)) return {};
+  const c = JSON.parse(fs.readFileSync(p, 'utf8')).canon;
+  return c && typeof c === 'object' ? c : {};
+}
+
+/**
+ * Hash of the manuscript: deck.json, every Part file (line endings normalised) and meta.json "canon",
+ * because the canon fields are printed on the slides ({canon.<key>} in deck.json, L.canon in a Part).
+ */
+export function sourceHash(topic, canon = readCanon(topic)) {
   const files = [`${SLIDES_DIR}/${topic}/deck.json`, ...listParts(topic).map((p) => p.rel)];
   const h = crypto.createHash('sha256');
   for (const f of files) h.update(`${posix(f)}\0${lf(fs.readFileSync(abs(f), 'utf8'))}\0`);
+  h.update(`meta.json#canon\0${JSON.stringify(Object.keys(canon).sort().map((k) => [k, canon[k]]))}\0`);
   return { sha256: h.digest('hex'), files: files.map(posix) };
 }
 
 /**
  * Run the Part files against a fresh library.
  * @param {string} topic
- * @param {{ only?: string[]|null, icons?: boolean }} [opt] icons:false builds the structure only (no react / sharp)
+ * @param {{ only?: string[]|null, icons?: boolean, canon?: object }} [opt] icons:false builds the structure only (no react / sharp).
+ *   canon: the meta.json "canon" to print (default: read meta.json); meta.mjs passes the value it is about to write
  */
-export async function assemble(topic, { only = null, icons = true } = {}) {
-  const config = loadConfig(topic);
+export async function assemble(topic, { only = null, icons = true, canon = readCanon(topic) } = {}) {
+  const canonMissing = new Set();
+  const config = fillCanon(loadConfig(topic), canon, canonMissing);
   let parts = listParts(topic, config);
   if (only) {
     const missing = only.filter((n) => !parts.some((p) => p.name === n));
@@ -95,7 +111,7 @@ export async function assemble(topic, { only = null, icons = true } = {}) {
     parts = parts.filter((p) => only.includes(p.name));
   }
   if (icons) await prepIcons(iconNames(parts.map((p) => fs.readFileSync(p.file, 'utf8')).join('\n')));
-  const L = makeLib(config, { icons });
+  const L = makeLib(config, { icons, canon, canonMissing });
   const map = [];
   for (const p of parts) {
     L.part = p.name;
@@ -107,7 +123,7 @@ export async function assemble(topic, { only = null, icons = true } = {}) {
     map.push({ part: p.name, file: posix(p.rel), from, to: L.slides.length, slides: mine.length, section: mine.find((s) => s.section)?.section || null });
   }
   L.finish?.(); // what needs the whole deck: the Part map on each divider (its dots follow the number of Parts)
-  return { topic, config, parts, L, map };
+  return { topic, config, parts, L, map, canonMissing: [...canonMissing] };
 }
 
 const len = (s) => [...String(s || '')].length;

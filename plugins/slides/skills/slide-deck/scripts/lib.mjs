@@ -284,8 +284,27 @@ export function checkCoverFigure(fig) {
 }
 
 /**
+ * Fill {canon.<key>} in the string values of deck.json from meta.json "canon", so that the date and version
+ * of the source document are written once (meta.mjs --set canon.<key>=…) and the footer and cover follow.
+ * An empty or unknown key is left visible as 〔canon.<key> 未記入〕 and listed in missing.
+ */
+export function fillCanon(value, canon, missing = new Set()) {
+  if (typeof value === 'string') {
+    return value.replace(/\{canon\.([A-Za-z]+)\}/g, (_, k) => {
+      const v = canon?.[k];
+      if (v === undefined || v === null || v === '') { missing.add(k); return `〔canon.${k} 未記入〕`; }
+      return String(v);
+    });
+  }
+  if (Array.isArray(value)) return value.map((v) => fillCanon(v, canon, missing));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === '//' ? v : fillCanon(v, canon, missing)]));
+  return value;
+}
+
+/**
  * @param {object} config deck.json of the topic: { title, subtitle, subject, author: { line, name, links }, footer, refs: [{key,label,color}], stages: [..]|null, titleMax, fonts, signature, coverFigure }
- * @param {object} [opt] { icons: false } skips icon images (structure-only build for check.mjs and text.mjs)
+ * @param {object} [opt] { icons: false } skips icon images (structure-only build for check.mjs and text.mjs).
+ *   { canon, canonMissing } the meta.json "canon" for L.canon / L.fill, and a Set that collects keys left empty
  */
 export function makeLib(config = {}, opt = {}) {
   const tokens = loadTokens();
@@ -300,7 +319,9 @@ export function makeLib(config = {}, opt = {}) {
   pres.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5
   pres.theme = { headFontFace: theme.headFontFace, bodyFontFace: theme.bodyFontFace };
   pres.title = config.title || '';
-  pres.subject = config.subject || config.subtitle || '';
+  // subtitle: a string, or an array of lines (deck.json cannot hold a raw line break; the array is the one way to break it)
+  const subLines = (v) => (Array.isArray(v) ? v.map(String).join('\n') : v);
+  pres.subject = config.subject || (Array.isArray(config.subtitle) ? config.subtitle.join(' ') : config.subtitle) || '';
   pres.author = config.author?.name || '';
   const C = pres.SchemeColor;
   const SH = pres.shapes;
@@ -360,6 +381,10 @@ export function makeLib(config = {}, opt = {}) {
   const withRole = (r, fn) => { const prev = role; role = r; try { return fn(); } finally { role = prev; } };
 
   const L = { pres, C, SH, K, HEX, MONO, MUTED: P.muted, BORDER: P.line, LAYOUT, FS, HUMAN_MIN_PT, config, theme, fonts, slides: [], part: null };
+  // The source document's fields (meta.json "canon"). A Part prints them with L.fill('{canon.version}・{canon.confirmedAt} 時点'),
+  // the same form as deck.json, so the date and version are written once in meta.json.
+  L.canon = Object.freeze({ ...(opt.canon || {}) });
+  L.fill = (text) => fillCanon(text, L.canon, opt.canonMissing);
 
   // Every slide records its text so that text.mjs and check.mjs can read the deck without PowerPoint.
   const rawAddSlide = pres.addSlide.bind(pres);
@@ -562,7 +587,7 @@ export function makeLib(config = {}, opt = {}) {
     });
   };
 
-  // Cover. o: { kicker, title, subtitle, lines: [..], date, disclosure, notes }. The AI disclosure is printed unless disclosure is false.
+  // Cover. o: { kicker, title, subtitle, lines: [..], date, disclosure, notes }. subtitle defaults to deck.json (write it there only). The AI disclosure is printed unless disclosure is false.
   L.cover = (o = {}) => {
     const title = o.title || config.title || '';
     const s = newSlide('COVER', 'cover', title);
@@ -573,7 +598,7 @@ export function makeLib(config = {}, opt = {}) {
     const lw = fig ? 6.4 : 11.8;
     if (o.kicker) L.T(s, o.kicker, { x: 0.9, y: 1.0, w: lw, h: 0.35, fontSize: 14, fontFace: MONO, bold: true, color: P.link, charSpacing: 6, margin: 0, valign: 'middle' });
     L.T(s, title, { x: 0.9, y: 1.4, w: lw, h: 1.0, fontSize: FS.coverTitle, bold: true, color: P.title, margin: 0, valign: 'middle' });
-    const sub = o.subtitle === undefined ? config.subtitle : o.subtitle;
+    const sub = subLines(o.subtitle === undefined ? config.subtitle : o.subtitle);
     if (sub) L.T(s, [{ text: '── ', options: { color: P.title, bold: true } }, { text: sub, options: { color: P.lead } }], { x: 0.9, y: 2.45, w: lw, h: 0.95, fontSize: 18, margin: 0, valign: 'top', lineSpacingMultiple: 1.1 });
     (o.lines || []).forEach((t, i) => L.T(s, t, { x: 0.9, y: 3.65 + i * 0.6, w: lw, h: 0.55, fontSize: 12, color: i === 0 ? P.ink : P.chrome, margin: 0, valign: 'top' }));
     if (fig) L.loop(s, fig, { x: 7.7, y: 0.95, w: 5.0, h: 4.4 });

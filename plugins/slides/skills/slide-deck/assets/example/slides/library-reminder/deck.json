@@ -1,14 +1,14 @@
 {
   "//": "題材ごとの設定の例。題材は架空(図書室の返却のお知らせ)。書式は references/setup.md",
   "title": "返却のお知らせを自動で送る",
-  "subtitle": "機械が数えて送り、人が文面を決める",
+  "subtitle": ["機械が数えて送り、", "人が文面を決める"],
   "subject": "図書室の担当者が、返却のお知らせの自動化を係の会議で説明するための資料(架空の例)",
   "author": {
     "line": "図書 係 ／ Library Desk",
     "name": "Library Desk",
     "links": [{ "label": "例", "url": "https://example.com/library" }]
   },
-  "footer": "返却のお知らせを自動で送る｜架空の手引き 第 1 版にもとづく例",
+  "footer": "返却のお知らせを自動で送る｜{canon.name} {canon.version}・{canon.confirmedAt} 時点にもとづく例",
   "refs": [
     { "key": "guide", "label": "手引き" }
   ],
