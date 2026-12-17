@@ -372,5 +372,7 @@ if (isMain(import.meta.url)) {
     console.log(`  ${topic}: スライド ${r.slides ?? 0} 枚、丹(人が触る場所の色)の使用 ${r.human.length} 箇所 → ${OUT_DIR}/${topic}/human-usage.txt`);
     if (args.flags.has('human')) for (const h of r.human) console.log(`    丹 ${h}`);
   }
+  // Where each rule comes from and where to change its value: one index (references/rules.md).
+  if (report.items.length) report.note('規則ごとの正本の節と、値を変える場所は、slide-deck の references/rules.md の表にあります');
   finish(report, args);
 }

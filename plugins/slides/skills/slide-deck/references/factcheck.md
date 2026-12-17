@@ -8,7 +8,7 @@
 
 1. 元の文書。取りまとめ役が、版(コミット)と場所を伝える。その版の写しだけを使う
 2. スライドの文。`node <scripts>/text.mjs <題材>` の出力(`.tmp/slides/<題材>/deck_text.md`)か、Part のファイル。題・リード・表・注記・根拠の行・発表者ノートが全部入っている
-3. 題材の規則 `AUTHORING.md` と、構成案 `outline.md`
+3. 題材の規則 `AUTHORING.md` と、構成案 `outline.md`。元の文書が正本なら [canon-rules.md](canon-rules.md)(「始める前に決める」と書いた枚の見方)
 4. 書き手の記録 `reviews/verify_pNN.md`。参考にしてよいが、**信用しない**。自分で元の文書に当たる
 
 ## 見るもの
