@@ -66,7 +66,8 @@ function frontmatterOf(text) {
 function lintSkill(dir, folderName) {
   const skillPath = join(dir, 'SKILL.md');
   if (!existsSync(skillPath)) return report(dir, 'SKILL.md が無い');
-  const text = readFileSync(skillPath, 'utf8');
+  // CRLF の作業ツリーでも読めるよう、改行を LF に揃えてから検査する。
+  const text = readFileSync(skillPath, 'utf8').replace(/\r\n?/g, '\n');
   const lines = text.replace(/\n$/, '').split('\n');
   const fields = frontmatterOf(text);
   if (!fields) return report(skillPath, 'frontmatter が無い(1 行目が --- でない)');
