@@ -23,7 +23,7 @@ SKILL.md の「確かめ方」で読む。`node <scripts>/check.mjs [<題材>…
 | SL16 | 型の偏り。同じ型の内容のスライドが続く、1 つの型の割合が大きい、図・グラフ・数の無い枚が半分を超える | 警告 |
 
 - 「警告 / エラー」の SL7・SL9・SL11・SL15 は、`meta.json` の `status` が `draft` のあいだは警告、`ready` 以降はエラーになる
-- 閾値の出どころ: SL3〜SL5 は `lib.mjs` の `LAYOUT` と `deck.json`。SL12〜SL14 は `deck.json` の `reader`。SL15・SL16 は、ブランドのトークン `slide.density.*` と `deck.json` の `density`
+- 閾値の出どころ: SL3〜SL5 は、トークン `slide.density.titleChars`・`slide.density.leadChars` と `deck.json`。SL12〜SL14 は `deck.json` の `reader`。SL15・SL16 は、ブランドのトークン `slide.density.*` と `deck.json` の `density`
 - SL1・SL2・SL11 の型は、利用する側の `lint/policies/expressions.json`・`disclosure.json` があればそれを、無ければ同梱の `scripts/policies/` を使う
 - SL16 の「型」は、原稿が呼んだヘルパーの組(表 + 注記、流れ図 + 注記、など)で見分ける。組が違っても、見た目が同じことはある
 - `--density-legacy=<題材>` は、SL15 ができる前に公開した題材の超過を、`ready` 以降も警告にとどめる

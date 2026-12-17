@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { ROOT, LAYOUT, makeLib, prepIcons, iconNames } from './lib.mjs';
+import { ROOT, layoutFrom, makeLib, prepIcons, iconNames } from './lib.mjs';
 
 export const SLIDES_DIR = 'slides';
 export const OUT_DIR = '.tmp/slides';
@@ -123,6 +123,7 @@ export function slideText(rec) {
  */
 export function findProblems(slides, config = {}) {
   const out = [];
+  const LAYOUT = layoutFrom();
   const titleMax = config.titleMax || LAYOUT.titleMax;
   const leadMax = config.leadMax || LAYOUT.leadMax;
   const notesMin = config.notesMin ?? 150;

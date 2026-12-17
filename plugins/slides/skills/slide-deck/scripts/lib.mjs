@@ -11,7 +11,8 @@
 //   (人の記号を添え、生成りの文字は太字 18pt 以上) / 千歳緑 = 成立 / 黄土 = 注意・暫定 / 弁柄 = 禁止 / 墨 = 本文と補足
 // 表紙・扉・最終ページも藍の全面・柱・帯を使いません。丹を強調や注意に使いません。純白と純黒、斜体も使いません(check.mjs の SL6)。
 //
-// 配置の数値(LAYOUT)の正本はこのファイルです。references/authoring.md の表はキーと意味だけを書くので、キーを変えたら表も直します。
+// 配置の数値(L.LAYOUT)は slide.* のトークンから読みます(layoutFrom)。references/authoring.md の表はキーと意味だけを書くので、キーを変えたら表も直します。
+// 名乗りの行・リンク・作成者は、題材の deck.json の author から読みます(道具に人の値を持たない)。
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,50 +31,64 @@ export const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const requireFromRoot = createRequire(path.join(ROOT, 'package.json'));
 const require = requireFromRoot;
 
-/**
- * Slide geometry in inches (LAYOUT_WIDE). The authoring guide quotes these numbers. The zones equal the brand's
- * slide.zone.* / slide.grid.* tokens (test/slides/lib.test.mjs checks that they agree); Part files import LAYOUT.
- */
-export const LAYOUT = Object.freeze({
-  W: 13.333,
-  H: 7.5,
-  x: 0.6, // left edge of the body area
-  w: 12.1, // width of the body area (x 0.6 .. 12.7)
-  titleY: 0.58,
-  titleH: 0.68,
-  leadY: 1.3,
-  leadH: 0.5,
-  bodyTop: 1.95, // with a lead line
-  bodyTopNoLead: 1.4,
-  bodyBottom: 6.5, // y + h must not exceed this
-  refsY: 6.62,
-  refsH: 0.38,
-  footerY: 7.05,
-  titleMax: 34, // characters; longer titles wrap to two lines
-  leadMax: 46, // characters; longer leads wrap and collide with the body
-  minFont: 10.5,
-});
-
-export const AUTHOR_LINE = '日下 武紀 ／ Takenori Kusaka';
 /** AI disclosure on the cover (one sentence where the reader sees it first; no tool names). */
 export const AI_DISCLOSURE = 'この資料は、生成AIを使って作成し、筆者が内容を確認・修正したうえで公開しています。';
-export const DEFAULT_LINKS = [
-  { label: 'GitHub', url: 'https://github.com/Takenori-Kusaka' },
-  { label: 'Zenn', url: 'https://zenn.dev/takenori_kusaka' },
-];
-
-/**
- * Fonts. PowerPoint renders with the fonts installed on the exporting machine, so the deck names only
- * faces that are present there. Slide text is treated as figure text (brand: BIZ UDPGothic for headings and
- * figures). UDEV Gothic (brand code face) is not a Windows font; BIZ UDGothic shares its skeleton.
- * A deck may override these in deck.json ("fonts"), and qa.ps1 reports faces that are not installed.
- */
-export const DEFAULT_FONTS = Object.freeze({ head: 'BIZ UDPGothic', body: 'BIZ UDPGothic', mono: 'BIZ UDGothic' });
 
 let tokenCache = null;
 export function loadTokens(file = path.join(ROOT, TOKENS_PATH)) {
   if (!tokenCache || tokenCache.file !== file) tokenCache = { file, data: JSON.parse(fs.readFileSync(file, 'utf8')) };
   return tokenCache.data;
+}
+
+function tokenNumber(name, tokens) {
+  const v = tokens[name];
+  if (typeof v !== 'number') throw new Error(`brand token ${name} is missing or not a number`);
+  return v;
+}
+
+/**
+ * Slide geometry in inches (LAYOUT_WIDE), from the brand's slide.* tokens. The box heights (titleH, leadH, refsH)
+ * are this tool's own and not brand values. Part files read it as L.LAYOUT.
+ */
+export function layoutFrom(tokens = loadTokens()) {
+  const t = (name) => tokenNumber(name, tokens);
+  return Object.freeze({
+    W: t('slide.canvas.width'),
+    H: t('slide.canvas.height'),
+    x: t('slide.grid.marginX'),
+    w: t('slide.grid.contentWidth'),
+    titleY: t('slide.zone.titleY'),
+    titleH: 0.68,
+    leadY: t('slide.zone.leadY'),
+    leadH: 0.5,
+    bodyTop: t('slide.zone.bodyTop'),
+    bodyTopNoLead: t('slide.zone.bodyTopNoLead'),
+    bodyBottom: t('slide.zone.bodyBottom'),
+    refsY: t('slide.zone.refsY'),
+    refsH: 0.38,
+    footerY: t('slide.zone.footerY'),
+    titleMax: t('slide.density.titleChars'),
+    leadMax: t('slide.density.leadChars'),
+    minFont: t('slide.fontSize.min'),
+  });
+}
+
+/**
+ * Fonts. Headings and body use the brand's heading face (slide text is figure text). The code face of the brand is
+ * not installed with Windows, and PowerPoint renders with installed faces only, so code uses the face the brand names
+ * as its substitute. A deck may override any of them in deck.json ("fonts"); qa.ps1 reports faces that are not installed.
+ */
+export function defaultFonts(tokens = loadTokens()) {
+  const [face] = tokens['font.family.heading'] || [];
+  if (typeof face !== 'string') throw new Error('brand token font.family.heading is missing');
+  return { head: face, body: face, mono: 'BIZ UDGothic' };
+}
+
+/** The person the deck speaks for, from deck.json "author": { line, name, links: [{ label, url }] }. name goes to the pptx properties. */
+export function authorOf(config) {
+  const a = config.author;
+  if (!a || typeof a.line !== 'string' || !a.line) throw new Error('deck.json に author.line(最終ページと表紙の名乗りの行)がありません');
+  return { line: a.line, links: Array.isArray(a.links) ? a.links : [] };
 }
 
 /** Brand token -> 6-digit upper-case hex without '#', the form pptxgenjs expects. */
@@ -141,7 +156,7 @@ export function brandHexes(tokens = loadTokens()) {
 }
 
 /** PowerPoint theme (colour scheme slots and fonts). theme.mjs writes it into ppt/theme/theme1.xml. */
-export function brandTheme(fonts = DEFAULT_FONTS, tokens = loadTokens()) {
+export function brandTheme(fonts = defaultFonts(), tokens = loadTokens()) {
   const P = brandPalette(tokens);
   return {
     name: 'Kusaka Brand',
@@ -269,13 +284,14 @@ export function checkCoverFigure(fig) {
 }
 
 /**
- * @param {object} config deck.json of the topic: { title, subtitle, subject, footer, refs: [{key,label,color}], stages: [..]|null, titleMax, fonts, signature, coverFigure }
+ * @param {object} config deck.json of the topic: { title, subtitle, subject, author: { line, name, links }, footer, refs: [{key,label,color}], stages: [..]|null, titleMax, fonts, signature, coverFigure }
  * @param {object} [opt] { icons: false } skips icon images (structure-only build for check.mjs and text.mjs)
  */
 export function makeLib(config = {}, opt = {}) {
   const tokens = loadTokens();
   const P = brandPalette(tokens);
-  const fonts = Object.assign({}, DEFAULT_FONTS, config.fonts || {});
+  const LAYOUT = layoutFrom(tokens);
+  const fonts = Object.assign(defaultFonts(tokens), config.fonts || {});
   const theme = brandTheme(fonts, tokens);
   const useIcons = opt.icons !== false;
 
@@ -285,7 +301,7 @@ export function makeLib(config = {}, opt = {}) {
   pres.theme = { headFontFace: theme.headFontFace, bodyFontFace: theme.bodyFontFace };
   pres.title = config.title || '';
   pres.subject = config.subject || config.subtitle || '';
-  pres.author = 'Takenori Kusaka';
+  pres.author = config.author?.name || '';
   const C = pres.SchemeColor;
   const SH = pres.shapes;
   const MONO = fonts.mono;
@@ -562,7 +578,7 @@ export function makeLib(config = {}, opt = {}) {
     (o.lines || []).forEach((t, i) => L.T(s, t, { x: 0.9, y: 3.65 + i * 0.6, w: lw, h: 0.55, fontSize: 12, color: i === 0 ? P.ink : P.chrome, margin: 0, valign: 'top' }));
     if (fig) L.loop(s, fig, { x: 7.7, y: 0.95, w: 5.0, h: 4.4 });
     s.addShape(SH.LINE, { x: 0.9, y: 5.95, w: 11.8, h: 0, line: { color: P.rule, width: 0.75 } });
-    L.T(s, AUTHOR_LINE, { x: 0.9, y: 6.12, w: 7, h: 0.45, fontSize: 18, bold: true, color: P.ink, margin: 0, valign: 'middle' });
+    L.T(s, authorOf(config).line, { x: 0.9, y: 6.12, w: 7, h: 0.45, fontSize: 18, bold: true, color: P.ink, margin: 0, valign: 'middle' });
     if (signature) L.T(s, signature, { x: 8.2, y: 6.12, w: 4.5, h: 0.45, fontSize: FS.chrome, fontFace: MONO, color: P.chrome, margin: 0, valign: 'middle', align: 'right' });
     if (o.date) L.T(s, o.date, { x: 8.2, y: 6.55, w: 4.5, h: 0.3, fontSize: 12, color: P.ink, margin: 0, valign: 'middle', align: 'right' });
     const disclosure = o.disclosure === undefined ? AI_DISCLOSURE : o.disclosure;
@@ -573,7 +589,8 @@ export function makeLib(config = {}, opt = {}) {
 
   // Last page (brand: the author line and at most three links). o: { title, lines: [..], links: [{label,url}], license, notes }
   L.closing = (o = {}) => {
-    const links = o.links || DEFAULT_LINKS;
+    const author = authorOf(config);
+    const links = o.links || author.links;
     if (links.length > 3) throw new Error('the closing slide takes at most three links (brand identity rule)');
     const s = newSlide('CLOSING', 'closing', o.title || '');
     // Closing (brand/08 5): the pair of the cover. Paper ground; the conclusion; a thin rule; the author line, three links
@@ -585,7 +602,7 @@ export function makeLib(config = {}, opt = {}) {
     // Below the lines the page flows: rule, author line, links, licence. The rule sits under the last line (4.1 at most).
     const ruleY = Math.min(4.1, Math.max(3.2, 1.95 + lines.length * 0.5 + 0.25));
     s.addShape(SH.LINE, { x: 0.9, y: ruleY, w: 11.8, h: 0, line: { color: P.rule, width: 0.75 } });
-    L.T(s, AUTHOR_LINE, { x: 0.9, y: ruleY + 0.25, w: 8.5, h: 0.55, fontSize: 24, bold: true, color: P.ink, margin: 0, valign: 'middle' });
+    L.T(s, author.line, { x: 0.9, y: ruleY + 0.25, w: 8.5, h: 0.55, fontSize: 24, bold: true, color: P.ink, margin: 0, valign: 'middle' });
     // Label column as wide as the longest label (up to 2.6in; a longer label wraps to two lines), so that the URLs align.
     const lsz = 12;
     const lw = Math.min(2.6, Math.max(1.0, ...links.map((l) => textWidth(l.label, lsz) + 0.25)));

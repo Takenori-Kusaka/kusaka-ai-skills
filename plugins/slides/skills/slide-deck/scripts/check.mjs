@@ -26,7 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readJson, readPolicy, Report, parseArgs, finish, isMain, findLocalPaths } from './support.mjs';
-import { ROOT, TOKENS_PATH, brandHexes, humanHexes, AUTHOR_LINE } from './lib.mjs';
+import { ROOT, TOKENS_PATH, brandHexes, humanHexes, authorOf } from './lib.mjs';
 import { helpIfAsked, assemble, findProblems, listParts, listTopics, slideText, OUT_DIR, SLIDES_DIR } from './deck.mjs';
 import { computed, compareMeta, readMeta, metaPath } from './meta.mjs';
 
@@ -328,7 +328,8 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
     const first = L.slides[0];
     const last = L.slides.at(-1);
     if (first.kind !== 'cover') report.add(draft ? 'warning' : 'error', fileOf(first), 'SL9', '最初のスライドが表紙(L.cover)ではありません');
-    if (last.kind !== 'closing' || !last.texts.some((t) => t.text.includes(AUTHOR_LINE))) report.add(draft ? 'warning' : 'error', fileOf(last), 'SL9', `最後のスライドが最終ページ(L.closing。「${AUTHOR_LINE}」とリンク 3 つまで)ではありません`);
+    const authorLine = authorOf(config).line;
+    if (last.kind !== 'closing' || !last.texts.some((t) => t.text.includes(authorLine))) report.add(draft ? 'warning' : 'error', fileOf(last), 'SL9', `最後のスライドが最終ページ(L.closing。「${authorLine}」とリンク 3 つまで)ではありません`);
     const notice = new RegExp(readPolicy('disclosure.json').notice.pattern);
     if (!first.texts.some((t) => notice.test(t.text))) report.add(draft ? 'warning' : 'error', fileOf(first), 'SL11', '表紙に生成AIの利用の開示がありません。L.cover は既定で 1 文を置きます(disclosure: false で消していないかを確かめます)');
   } else {

@@ -119,7 +119,7 @@ export default (L) => {
 | `L.image(s, path, o)` | リポジトリにある図を貼る(パスはルートからの相対) | `x`・`y`・`w`・`h`・`alt`・`credit` |
 | `L.cover(o)`・`L.closing(o)` | 表紙と最終ページ(取りまとめ役が書く) | `title`・`subtitle`・`kicker`・`lines`・`links`・`license` |
 
-- 表紙は、生成AIの利用の開示の 1 文を既定で置く(SL11)。最終ページは、名乗りの行と、リンク 3 つまでを置く(SL9)。名乗りの行と既定のリンクは、`lib.mjs` の `AUTHOR_LINE` と `DEFAULT_LINKS` にある
+- 表紙は、生成AIの利用の開示の 1 文を既定で置く(SL11)。最終ページは、名乗りの行と、リンク 3 つまでを置く(SL9)。名乗りの行と既定のリンクは、`deck.json` の `author` に書く
 - 扉の下の「全体の中の位置」と、題の上の 1 行は、道具が描く。Part の側で書くことは無い
 - アイコンは、react-icons の `Md…` の名前を文字列で渡す。無い名前は、組み立てで止まる。新しく足さない
 
@@ -160,7 +160,7 @@ export default (L) => {
 
 ## 5. 配置
 
-単位はインチ。数値は `lib.mjs` の `LAYOUT` にあり、Part からは `L.LAYOUT` で読める。文字の大きさは `L.FS`(トークン `slide.fontSize.*`)にある。
+単位はインチ。数値はブランドのトークン(`slide.canvas.*`・`slide.grid.*`・`slide.zone.*`)から読み、Part からは `L.LAYOUT` で読める。文字の大きさは `L.FS`(トークン `slide.fontSize.*`)にある。
 
 | `LAYOUT` のキー | 意味 |
 | --- | --- |
