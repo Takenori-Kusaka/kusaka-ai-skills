@@ -4,7 +4,7 @@ SKILL.md の「確かめ方」で読む。`node <scripts>/check.mjs [<題材>…
 
 | 規則 | 内容 | 強度 |
 | --- | --- | --- |
-| SL0 | 原稿を組み立てられない、題材が無い | エラー |
+| SL0 | 原稿を組み立てられない、題材が無い。`deck.json` の `parts` にある Part のファイルが無い(未作成。組み立てでは飛ばす) | エラー / 警告 |
 | SL1 | 作業環境のパスを書かない。原稿のコードと、設定の両方を見る | エラー |
 | SL2 | 表現。複数称・組織称はエラー、煽りの語は警告 | エラー / 警告 |
 | SL3 | 題の字数の上限。リードの字数の上限(警告) | エラー / 警告 |
@@ -22,7 +22,7 @@ SKILL.md の「確かめ方」で読む。`node <scripts>/check.mjs [<題材>…
 | SL15 | 密度の上限。面の文字、1 行の字数、並べる項目、注記、表。超えた項目を 1 件にまとめて出す | 警告 / エラー |
 | SL16 | 型の偏り。同じ型の内容のスライドが続く、1 つの型の割合が大きい、図・グラフ・数の無い枚が半分を超える | 警告 |
 
-- 「警告 / エラー」の SL7・SL9・SL11・SL15 は、`meta.json` の `status` が `draft` のあいだは警告、`ready` 以降はエラーになる
+- 「警告 / エラー」の SL0(未作成の Part)・SL7・SL9・SL11・SL15 は、`meta.json` の `status` が `draft` のあいだは警告、`ready` 以降はエラーになる
 - 閾値の出どころ: SL3〜SL5 は、トークン `slide.density.titleChars`・`slide.density.leadChars` と `deck.json`。SL12〜SL14 は `deck.json` の `reader`。SL15・SL16 は、ブランドのトークン `slide.density.*` と `deck.json` の `density`
 - SL1・SL2・SL11 の型は、利用する側の `lint/policies/expressions.json`・`disclosure.json` があればそれを、無ければ同梱の `scripts/policies/` を使う
 - SL16 の「型」は、原稿が呼んだヘルパーの組(表 + 注記、流れ図 + 注記、など)で見分ける。組が違っても、見た目が同じことはある

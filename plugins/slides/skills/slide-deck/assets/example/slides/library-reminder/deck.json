@@ -13,6 +13,7 @@
     { "key": "guide", "label": "手引き" }
   ],
   "stages": null,
+  "parts": [{ "file": "p01", "part": "roles" }],
   "signature": "example / LIBRARY-REMINDER",
   "coverFigure": {
     "steps": [

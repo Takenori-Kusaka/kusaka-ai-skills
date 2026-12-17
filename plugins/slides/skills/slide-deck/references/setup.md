@@ -56,7 +56,8 @@
 | `stages` | 全体の中の位置を示すチップ。配列で定義したときだけ出る |
 | `titleMax`・`leadMax`・`notesMin`・`notesMax`・`refMax` | 題・リード・発表者ノート・根拠の行の字数の閾値の上書き |
 | `fonts` | 書体の上書き(`head`・`body`・`mono`) |
-| `parts` | Part の順を明示したいときだけ。無ければ `deck/p*.mjs` の名前の順 |
+| `parts` | Part の順。無ければ `deck/p*.mjs` の名前の順。項目は `"p03"` か `{ "file": "p03", "part": "plan" }`。`part`(英小文字・数字・ハイフンの id)を持つ項目は、この順に番号を受け取り、Part の中で `L.no()`(自分の番号)・`L.no('plan')`(ほかの Part の番号)で読む。書いてあってファイルの無い Part は、未作成として飛ばし、警告する(`ready` 以降はエラー) |
+| `partStart` | 最初の番号。既定は 1(Part 0 から始めるなら 0) |
 | `signature` | 等幅の署名の行。無ければ出ない |
 | `coverFigure` | 表紙と最終ページの図。`{ "steps": [{ "t": "名前", "kind": "human" か "machine" } を 4 つ], "gates": 0〜3 }`。無ければ図を描かない |
 | `reader` | SL12〜SL14 の閾値の上書き。`{ "faceMin", "proseMin", "notesExplain", "knownTerms": [説明の要らない略語] }` |
@@ -83,6 +84,7 @@
 ## 6. コマンド
 
 ```bash
+node <scripts>/run.mjs <題材> [--qa] [--strict]          # build → meta → qa(--qa のときだけ)→ check を、この順に 1 回で流す
 node <scripts>/build.mjs <題材> [--part pNN] [--check]   # pptx と slidemap.txt を .tmp/slides/<題材>/ に書く
 node <scripts>/check.mjs [<題材>…] [--human] [--strict]  # 原稿の検査(references/checks.md)
 node <scripts>/text.mjs <題材> [--pptx <path>]            # スライドごとの文を deck_text.md に書く(照合の入力)
@@ -94,6 +96,7 @@ powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>   
 ```
 
 - どの `.mjs` も `--help` を持つ
+- 原稿を直したら `run.mjs` を流す。`build`・`meta`・`check` を手で並べると、`meta` の書き直しを忘れて SL7 が鳴る。`--qa` は PowerPoint を開くので、ほかに PowerPoint を使う道具を動かしていないときだけ付ける
 - 原稿(Part のコード、`deck.json`、題材の `.md`)の文を機械で置き換えるときは、`replace.mjs` を使う。`edits.json` に `[{ "old": "前の文", "new": "後の文" }]` を UTF-8 で書く。各 `old` がちょうど 1 回出ること、置き換えた後に `.mjs` が `node --check`、`.json` が `JSON.parse` を通ることを確かめてから書き、満たさなければ何も書かない。読み書きは UTF-8 に固定し、改行と BOM を保つ。自作の置き換え(エスケープの `\n` が本物の改行になる、端末の文字コードで書き込む)は、原稿を壊す
 - `replace.mjs` の試験は `node --test <scripts>/tests/` で動く
 - `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない

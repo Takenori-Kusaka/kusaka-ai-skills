@@ -124,13 +124,14 @@ Part ごとに、下の雛形で書き手に渡す。お手本、対応表、決
 
 ```bash
 node <scripts>/meta.mjs <題材> --set status=ready
-node <scripts>/build.mjs <題材> --check
-powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <題材>       # findings: 0 を確かめる
+node <scripts>/run.mjs <題材> --qa                                             # build → meta → qa → check。findings: 0 を確かめる
 powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>   # PDF と画像
 node <scripts>/text.mjs <題材> --pptx .tmp/slides/<題材>/<題材>.pptx           # 書き出す現物の文
 node <scripts>/meta.mjs <題材> --exported                                      # 書き出しを記録する
 node <scripts>/check.mjs <題材>
 ```
+
+原稿を直している間は、`node <scripts>/run.mjs <題材>` で、組み立て・`meta.json` の書き直し・検査を 1 回で流す。新しい Part は、先に `deck.json` の `parts` に `{ "file": "pNN", "part": "<id>" }` を足してよい。ファイルができるまでは、未作成として飛ばす
 
 - `status` を `ready` にすると、メタ情報の食い違い、表紙と最終ページ、開示の欠け、密度の超過がエラーになる
 - PDF を開き、表紙、扉、表の多い枚、最終ページを目で確かめる。PDF のプロパティと本文に、端末のパスや個人の連絡先が無いことも確かめる

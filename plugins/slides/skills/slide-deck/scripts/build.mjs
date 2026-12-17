@@ -32,7 +32,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const topic = assertTopic(args.positional[0]);
     const only = args.values.has('part') ? args.values.get('part').split(',').filter(Boolean) : null;
     const r = await build(topic, { only, out: args.values.get('out') });
-    for (const m of r.map) console.log(`  ${m.part}\t${m.slides ? `S${m.from}-S${m.to}` : '-'}\t${m.slides} 枚\t${m.section || ''}`);
+    for (const m of r.map) console.log(`  ${m.part}\t${m.slides ? `S${m.from}-S${m.to}` : '-'}\t${m.missing ? '⚠ 未作成(飛ばした)' : `${m.slides} 枚`}\t${m.section || ''}`);
     for (const p of r.problems) console.log(`  ${p.severity === 'error' ? '✖' : '⚠'} ${p.part} S${p.n}「${p.title}」[${p.code}] ${p.message}`);
     const errors = r.problems.filter((p) => p.severity === 'error');
     const count = (code) => errors.filter((p) => p.code === code).length;
