@@ -6,7 +6,8 @@
 
 取りまとめ役が、`qa.ps1` で書き出したものを渡す(`.tmp/slides/<題材>/qa/`)。
 
-- `sNNN.png`: 全枚の画像(1600×900)
+- 全枚の画像(1600×900)。名前は `sNNN_<Part>-<Part の中の順>.png`(例 `s012_p03-04.png`)。`-Part pNN` で 1 Part だけ書き出したときは `pNN-<順>.png`
+- `.tmp/slides/<題材>/sheet.png`: 全枚の縮小一覧(`sheet.mjs`。`run.mjs --qa` が続けて作る)
 - `overflow.txt`: 機械の検査の結果
 - `.tmp/slides/<題材>/slidemap.txt`: 番号と Part の対応、各枚の題
 

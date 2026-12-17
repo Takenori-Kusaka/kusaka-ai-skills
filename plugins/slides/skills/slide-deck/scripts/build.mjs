@@ -14,13 +14,39 @@ import { ROOT } from './lib.mjs';
 import { applyTheme } from './theme.mjs';
 import { cli, helpIfAsked, assertTopic, assemble, findProblems, slideMapText, outDir } from './deck.mjs';
 
+const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
+
+/** A file held by another program (PowerPoint keeps an open pptx locked on Windows): EBUSY / EPERM / EACCES. */
+export function busy(e, file) {
+  if (!e || !['EBUSY', 'EPERM', 'EACCES'].includes(e.code)) return null;
+  return new Error(`${rel(file)} に書けません(${e.code})。PowerPoint などで開いたままです。閉じてから、もう一度実行します`);
+}
+
+/** Fail before building when the output file is locked, so that nothing is half written. */
+export function assertWritable(file) {
+  if (!fs.existsSync(file)) return;
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r+');
+  } catch (e) {
+    throw busy(e, file) || e;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
+}
+
 export async function build(topic, { only = null, out = null } = {}) {
   const { L, config, map } = await assemble(topic, { only, icons: true });
   const dir = outDir(topic);
   const file = out ? (path.isAbsolute(out) ? out : path.join(ROOT, out)) : path.join(dir, `${only && only.length === 1 ? only[0] : topic}.pptx`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  await L.pres.writeFile({ fileName: file });
-  await applyTheme(file, L.theme);
+  assertWritable(file);
+  try {
+    await L.pres.writeFile({ fileName: file });
+    await applyTheme(file, L.theme);
+  } catch (e) {
+    throw busy(e, file) || e;
+  }
   if (!only) fs.writeFileSync(path.join(dir, 'slidemap.txt'), slideMapText(map, L.slides), 'utf8');
   return { file, slides: L.slides, map, problems: findProblems(L.slides, config) };
 }

@@ -4,7 +4,7 @@
 //
 //   1. build  pptx と slidemap.txt を書く(build.mjs)
 //   2. meta   原稿から数え直して meta.json を書く(手で書く欄は保つ。meta.mjs <題材> と同じ)
-//   3. qa     --qa のときだけ。qa.ps1 で全枚の画像と overflow.txt を書く(PowerPoint の入った Windows)
+//   3. qa     --qa のときだけ。qa.ps1 で全枚の画像と overflow.txt を書き、sheet.mjs で全枚の縮小一覧を作る(PowerPoint の入った Windows)
 //   4. check  原稿を検査する(check.mjs <題材> と同じ)
 //
 // 原稿を直すたびに 4 つを手で並べると、meta を書き直し忘れて SL7 が鳴る。順を道具が持つ。
@@ -19,6 +19,7 @@ import { build } from './build.mjs';
 import { computed, mergeMeta, readMeta, writeMeta, metaPath } from './meta.mjs';
 import { checkTopic } from './check.mjs';
 import { Report } from './support.mjs';
+import { contactSheet } from './sheet.mjs';
 
 const posix = (p) => p.split(path.sep).join('/');
 
@@ -51,6 +52,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     }
     const r = spawnSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(SCRIPTS_DIR, 'qa.ps1'), '-Topic', topic, '-Root', ROOT], { stdio: 'inherit' });
     if (r.status !== 0) { console.error('✖ qa.ps1 が止まりました'); process.exit(1); }
+    try {
+      const sh = await contactSheet(topic);
+      console.log(`  wrote ${posix(path.relative(ROOT, sh.png))} と sheet.html(全枚の縮小一覧)`);
+    } catch (e) {
+      console.error(`  ⚠ 縮小一覧を作れませんでした: ${e.message}`);
+    }
   } else {
     console.log('3/4 qa: 飛ばした(--qa で qa.ps1 を流す。PowerPoint の入った Windows)');
   }

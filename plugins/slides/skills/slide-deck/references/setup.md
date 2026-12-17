@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Node.js 20 以上 | `.mjs` の全部 | ― |
 | `pptxgenjs`、`jszip` | `build.mjs`(組み立て、テーマの書き込み)、`text.mjs --pptx` | 利用する側のリポジトリで `npm i -D pptxgenjs jszip react react-dom react-icons sharp` |
-| `react`、`react-dom`、`react-icons`、`sharp` | `build.mjs`(アイコンを画像にする)、`pick.mjs`(画像を縮める) | 同上 |
+| `react`、`react-dom`、`react-icons`、`sharp` | `build.mjs`(アイコンを画像にする)、`pick.mjs`・`sheet.mjs`(画像を縮める) | 同上 |
 | PowerShell と PowerPoint(Windows) | `qa.ps1`、`export.ps1`(PowerPoint の COM を使う) | PowerPoint の入った Windows でだけ動く |
 | kusaka-brand のトークンの写し | `.mjs` の全部(色、文字の大きさ、密度の上限を読む) | 2 節 |
 | 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体は、ブランドのトークン `font.family.heading` の先頭。コードの列だけ BIZ UDGothic(ブランドが定める代わりの書体)。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
@@ -90,8 +90,9 @@ node <scripts>/check.mjs [<題材>…] [--human] [--strict]  # 原稿の検査(r
 node <scripts>/text.mjs <題材> [--pptx <path>]            # スライドごとの文を deck_text.md に書く(照合の入力)
 node <scripts>/meta.mjs <題材> [--check | --exported | --set <欄>=<値>]
 node <scripts>/pick.mjs <題材> <番号>…                    # 書き出した画像から数枚を images/slides/<題材>/ に写す
+node <scripts>/sheet.mjs <題材> [--from qa|export]        # 全枚の縮小一覧 sheet.png と、題を添えた sheet.html を書く(sharp)
 node <scripts>/replace.mjs <file> --edits <edits.json> [--dry-run]   # 原稿の文を、一意な一致と構文を確かめてから置き換える
-powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <題材> [-Part pNN]   # 画像(1600×900)と overflow.txt
+powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <題材> [-Part pNN]   # 画像(1600×900。名前は sNNN_<Part>-<順>.png)と overflow.txt
 powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>           # PDF と画像(2560×1440)
 ```
 
@@ -101,6 +102,7 @@ powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>   
 - `replace.mjs` の試験は `node --test <scripts>/tests/` で動く
 - `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない
 - `.ps1` には、Windows の形の絶対パスが要る。WSL の中の場所(`\\wsl.localhost\…`)にある pptx は、PowerPoint が開けない。Windows のドライブに置いて実行する
+- pptx を PowerPoint で開いたまま `build.mjs`(`run.mjs`)を実行すると、書けないファイルの名前と「閉じてから、もう一度実行」を出して止まる。PDF を開いたまま `export.ps1` を実行したときも同じ
 - **PowerPoint を使う道具は、同時に 1 つだけ動かす。** 道具は終わりに PowerPoint を終了させるので、開いている PowerPoint があれば、先に保存して閉じる
 
 ## 7. 例で確かめる
