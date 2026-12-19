@@ -28,14 +28,25 @@ export class Report {
     this.items = [];
     this.files = new Set();
     this.notes = [];
+    this.accepted = []; // findings a topic accepted with a reason (deck.json "accept"): printed and counted, not failed
+    this.sources = null; // { code: 'where the rule comes from' }, appended to each message
   }
 
   file(f) {
     this.files.add(f);
   }
 
+  withSource(code, message) {
+    const src = this.sources?.[code];
+    return src && !message.includes('出どころ:') ? `${message}(出どころ: ${src})` : message;
+  }
+
   add(severity, file, code, message, line) {
-    this.items.push({ severity, file, code, message, line: line ?? null });
+    this.items.push({ severity, file, code, message: this.withSource(code, message), line: line ?? null });
+  }
+
+  accept(file, code, message) {
+    this.accepted.push({ file, code, message });
   }
 
   error(file, code, message, line) {
@@ -59,7 +70,7 @@ export class Report {
   }
 
   summary() {
-    return `${this.name}: files ${this.files.size}, errors ${this.errors.length}, warnings ${this.warnings.length}`;
+    return `${this.name}: files ${this.files.size}, errors ${this.errors.length}, warnings ${this.warnings.length}${this.accepted.length ? `, accepted ${this.accepted.length}` : ''}`;
   }
 
   print({ quiet = false } = {}) {
@@ -71,11 +82,12 @@ export class Report {
       const loc = i.line ? `${i.file}:${i.line}` : i.file;
       console.log(`  ${mark} ${loc} [${i.code}] ${i.message}`);
     }
+    for (const a of this.accepted) console.log(`  ✓ 承知 ${a.file} [${a.code}] ${a.message}`);
     console.log(this.summary());
   }
 
   toJSON() {
-    return { name: this.name, files: [...this.files], errors: this.errors, warnings: this.warnings, notes: this.notes };
+    return { name: this.name, files: [...this.files], errors: this.errors, warnings: this.warnings, accepted: this.accepted, notes: this.notes };
   }
 
   write(file) {

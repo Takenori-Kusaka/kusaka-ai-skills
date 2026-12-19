@@ -50,7 +50,7 @@
 | キー | 意味 |
 | --- | --- |
 | `title`・`subtitle`・`subject` | 表紙の題と副題、pptx のプロパティ。副題を改行するときは、行の配列で書く(`["1 行目", "2 行目"]`)。JSON の文字列に改行は入らない。副題は、ここにだけ書き、`L.cover` に渡さない |
-| `author` | 名乗り。`{ "line": "表紙と最終ページの名乗りの行", "name": "pptx の作成者", "links": [{ "label": "GitHub", "url": "…" }] }`。`line` が無いと、表紙と最終ページの組み立てと SL9 の検査が止まる。`links` は最終ページの既定のリンク(3 つまで) |
+| `author` | 名乗り。社内向けの資料も、最終ページ(`L.closing`)で終える。名乗りの行を部署と担当にし、`links` を空(`[]`)にし、最終ページの `title` と `lines` に、求める判断を書く。`{ "line": "表紙と最終ページの名乗りの行", "name": "pptx の作成者", "links": [{ "label": "GitHub", "url": "…" }] }`。`line` が無いと、表紙と最終ページの組み立てと SL9 の検査が止まる。`links` は最終ページの既定のリンク(3 つまで) |
 | `footer` | 内容のスライドの左下の 1 行。元の文書の版と時点は、値を書かず `{canon.version}`・`{canon.confirmedAt}` のように `meta.json` の `canon` の欄を指す(5 節) |
 | `refs` | 根拠の行のラベル。`[{ "key": "std", "label": "標準本文" }]`。根拠の種類を 1〜3 個決める。無いキーを原稿に書くと、組み立てが止まる |
 | `stages` | 全体の中の位置を示すチップ。配列で定義したときだけ出る |
@@ -62,6 +62,8 @@
 | `coverFigure` | 表紙と最終ページの図。`{ "steps": [{ "t": "名前", "kind": "human" か "machine" } を 4 つ], "gates": 0〜3 }`。無ければ図を描かない |
 | `reader` | SL12〜SL14 の閾値の上書き。`{ "faceMin", "proseMin", "notesExplain", "knownTerms": [説明の要らない略語] }` |
 | `density` | SL15・SL16 の上限の上書き(`slide.density.*` のキーの名前で) |
+| `canonTerms` | 正本の語のうち、煽りの語の型に当たるもの(`["絶対に省かない"]`)。面の文の、この句の中の当たりは SL2 で指摘せず、件数を出す。句で書き、語だけを書かない |
+| `accept` | SL16 の「同じ型が続く」を、Part と理由つきで承知する(`references/checks.md`) |
 
 ## 5. `meta.json`
 
