@@ -49,9 +49,9 @@
 
 | キー | 意味 |
 | --- | --- |
-| `title`・`subtitle`・`subject` | 表紙の題と副題、pptx のプロパティ |
+| `title`・`subtitle`・`subject` | 表紙の題と副題、pptx のプロパティ。副題を改行するときは、行の配列で書く(`["1 行目", "2 行目"]`)。JSON の文字列に改行は入らない。副題は、ここにだけ書き、`L.cover` に渡さない |
 | `author` | 名乗り。`{ "line": "表紙と最終ページの名乗りの行", "name": "pptx の作成者", "links": [{ "label": "GitHub", "url": "…" }] }`。`line` が無いと、表紙と最終ページの組み立てと SL9 の検査が止まる。`links` は最終ページの既定のリンク(3 つまで) |
-| `footer` | 内容のスライドの左下の 1 行。元の文書の版と時点を入れる |
+| `footer` | 内容のスライドの左下の 1 行。元の文書の版と時点は、値を書かず `{canon.version}`・`{canon.confirmedAt}` のように `meta.json` の `canon` の欄を指す(5 節) |
 | `refs` | 根拠の行のラベル。`[{ "key": "std", "label": "標準本文" }]`。根拠の種類を 1〜3 個決める。無いキーを原稿に書くと、組み立てが止まる |
 | `stages` | 全体の中の位置を示すチップ。配列で定義したときだけ出る |
 | `titleMax`・`leadMax`・`notesMin`・`notesMax`・`refMax` | 題・リード・発表者ノート・根拠の行の字数の閾値の上書き |
@@ -69,9 +69,16 @@
 | 欄 | 書くこと |
 | --- | --- |
 | `status` | `draft`(執筆中)→ `ready`(点検と照合を終えた)→ `published`(公開した)。`ready` 以降は、検査の一部が警告からエラーに変わる |
-| `canon` | 元の文書の名前、リポジトリ、パス、版(コミット)、確認日 |
+| `canon` | 元の文書の名前(`name`)、リポジトリ、パス、コミット(`commit`)、版(`version`)、確認日(`confirmedAt`) |
 | `license` | 元の文書のライセンス、出典の表示、改変の内容 |
 | `docswell` | 公開した URL と ID、公開日、差し替えの日。URL は Docswell の形だけを受け付ける。`published` には URL が要る |
+
+### 元の文書の版と時点は、`canon` にだけ書く
+
+表紙・フッター・最終ページに出す元の文書の名前・版・時点は、`meta.json` の `canon` にだけ書く。`deck.json` の文字列は `{canon.<欄>}`、Part は `L.fill('{canon.version}・{canon.confirmedAt} 時点')` で読む。元の文書が変わったら、`meta.mjs <題材> --set canon.commit=<コミット>` と `--set canon.confirmedAt=<日付>` だけを実行し、組み立て直す。
+
+- 原稿のハッシュ(`source.sha256`)は、`canon` も含めて数える。`canon` は、スライドに出る値だからである
+- 空の欄を指すと、スライドに「〔canon.<欄> 未記入〕」と出て、SL7 が警告する(`ready` 以降はエラー)
 
 ## 6. コマンド
 
@@ -81,11 +88,14 @@ node <scripts>/check.mjs [<題材>…] [--human] [--strict]  # 原稿の検査(r
 node <scripts>/text.mjs <題材> [--pptx <path>]            # スライドごとの文を deck_text.md に書く(照合の入力)
 node <scripts>/meta.mjs <題材> [--check | --exported | --set <欄>=<値>]
 node <scripts>/pick.mjs <題材> <番号>…                    # 書き出した画像から数枚を images/slides/<題材>/ に写す
+node <scripts>/replace.mjs <file> --edits <edits.json> [--dry-run]   # 原稿の文を、一意な一致と構文を確かめてから置き換える
 powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <題材> [-Part pNN]   # 画像(1600×900)と overflow.txt
 powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>           # PDF と画像(2560×1440)
 ```
 
 - どの `.mjs` も `--help` を持つ
+- 原稿(Part のコード、`deck.json`、題材の `.md`)の文を機械で置き換えるときは、`replace.mjs` を使う。`edits.json` に `[{ "old": "前の文", "new": "後の文" }]` を UTF-8 で書く。各 `old` がちょうど 1 回出ること、置き換えた後に `.mjs` が `node --check`、`.json` が `JSON.parse` を通ることを確かめてから書き、満たさなければ何も書かない。読み書きは UTF-8 に固定し、改行と BOM を保つ。自作の置き換え(エスケープの `\n` が本物の改行になる、端末の文字コードで書き込む)は、原稿を壊す
+- `replace.mjs` の試験は `node --test <scripts>/tests/` で動く
 - `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない
 - `.ps1` には、Windows の形の絶対パスが要る。WSL の中の場所(`\\wsl.localhost\…`)にある pptx は、PowerPoint が開けない。Windows のドライブに置いて実行する
 - **PowerPoint を使う道具は、同時に 1 つだけ動かす。** 道具は終わりに PowerPoint を終了させるので、開いている PowerPoint があれば、先に保存して閉じる

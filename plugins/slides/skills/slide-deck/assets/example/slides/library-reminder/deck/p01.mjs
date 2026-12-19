@@ -4,9 +4,9 @@ export default (L) => {
 
   L.cover({
     title: '返却のお知らせ',
-    subtitle: '機械が数えて送り、人が文面を決める',
     kicker: 'EXAMPLE DECK',
-    lines: ['図書室の係の会議で説明するための資料(架空の例)', '架空の手引き 第 1 版にもとづく'],
+    // 副題は deck.json の subtitle から出る。元の文書の名前・版・時点は meta.json の canon から出す(1 か所に書く)
+    lines: ['図書室の係の会議で説明するための資料(架空の例)', L.fill('{canon.name} {canon.version}にもとづく({canon.confirmedAt} 時点)')],
   });
 
   L.section('Part 1 仕組みと役割');

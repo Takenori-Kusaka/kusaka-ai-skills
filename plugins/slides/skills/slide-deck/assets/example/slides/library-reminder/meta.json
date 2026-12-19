@@ -1,0 +1,6 @@
+{
+  "//": "手で書く欄(status・canon・license・docswell)だけを置いた例。残りの欄は meta.mjs <題材> が書く。元の文書の名前・版・時点は、ここの canon だけに書き、deck.json と Part は {canon.<欄>} で読む(references/setup.md)",
+  "status": "draft",
+  "canon": { "name": "架空の手引き", "repository": "", "path": "", "commit": "", "version": "第 1 版", "confirmedAt": "2026-12-01" },
+  "license": { "canon": "", "attribution": "", "changes": "" }
+}

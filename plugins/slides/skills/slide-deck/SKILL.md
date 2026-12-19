@@ -61,7 +61,7 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 10. **版面を検査する。** `qa.ps1` で全枚を画像にし、`overflow.txt` を 0 件にする。そのうえで、全枚の画像を 1 枚ずつ見る(`references/layout-qa.md`)。直すのは、配置と文の長さだけ
 11. **書き出して、記録する(関門)。** `meta.mjs <題材> --set status=ready`、`build.mjs <題材> --check`、`export.ps1`、`meta.mjs <題材> --exported` の順に実行する。PDF を依頼者が確かめる。外への公開は、その都度、依頼者の承認を得る
 
-元の文書が変わったときは、`meta.json` の `canon.commit` と今の版を比べ、変わった章を扱う Part だけを、手順 6 から 11 までやり直す。
+元の文書が変わったときは、`meta.json` の `canon.commit` と今の版を比べ、変わった章を扱う Part だけを、手順 6 から 11 までやり直す。版と時点は `meta.mjs <題材> --set canon.<欄>=<値>` で直し、スライドの表示は `{canon.<欄>}` から出す(`references/setup.md` 5 節)。
 
 ## 確かめ方
 

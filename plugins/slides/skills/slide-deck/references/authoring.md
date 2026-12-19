@@ -119,6 +119,7 @@ export default (L) => {
 | `L.image(s, path, o)` | リポジトリにある図を貼る(パスはルートからの相対) | `x`・`y`・`w`・`h`・`alt`・`credit` |
 | `L.cover(o)`・`L.closing(o)` | 表紙と最終ページ(取りまとめ役が書く) | `title`・`subtitle`・`kicker`・`lines`・`links`・`license` |
 
+- 表紙の副題は `deck.json` の `subtitle` から出る(改行は行の配列)。元の文書の名前・版・時点は、値を書かず `L.fill('{canon.name} {canon.version}・{canon.confirmedAt} 時点')` で `meta.json` の `canon` から出す
 - 表紙は、生成AIの利用の開示の 1 文を既定で置く(SL11)。最終ページは、名乗りの行と、リンク 3 つまでを置く(SL9)。名乗りの行と既定のリンクは、`deck.json` の `author` に書く
 - 扉の下の「全体の中の位置」と、題の上の 1 行は、道具が描く。Part の側で書くことは無い
 - アイコンは、react-icons の `Md…` の名前を文字列で渡す。無い名前は、組み立てで止まる。新しく足さない
@@ -191,5 +192,7 @@ node <scripts>/check.mjs <題材> --human
 | 番号 | 題 | この枚だけを〈いちばん前提の少ない聞き手〉が見て言える 1 文(言えなければ「言えない」) | そこから言えること | 主役 | 直したこと |
 | --- | --- | --- | --- | --- | --- |
 ```
+
+原稿の文を機械で直すときは、`node <scripts>/replace.mjs <file> --edits <edits.json>` を使う。置き換えは文の単位で書く([setup.md](setup.md) 6 節)。
 
 書いてよいファイルは、担当の `deck/pNN.mjs`、`reviews/verify_pNN.md`、自己点検の表、平易な言葉の追記だけである。

@@ -31,10 +31,10 @@ export function readMeta(topic) {
   return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
 }
 
-/** Fields computed from the manuscript. */
-export async function computed(topic) {
-  const { L, config, map } = await assemble(topic, { icons: false });
-  const src = sourceHash(topic);
+/** Fields computed from the manuscript. canon: the meta.json "canon" printed on the slides (default: as on disk). */
+export async function computed(topic, canon) {
+  const { L, config, map, canonMissing } = await assemble(topic, { icons: false, ...(canon ? { canon } : {}) });
+  const src = sourceHash(topic, ...(canon ? [canon] : []));
   return {
     topic,
     title: config.title || '',
@@ -42,6 +42,7 @@ export async function computed(topic) {
     parts: map.map((m) => ({ file: m.file.replace(`${SLIDES_DIR}/${topic}/`, ''), section: m.section, slides: m.slides })),
     source: { sha256: src.sha256, files: src.files.map((f) => f.replace(`${SLIDES_DIR}/${topic}/`, '')) },
     tokensSha256: tokensHash(),
+    canonMissing,
   };
 }
 
@@ -76,6 +77,7 @@ export function compareMeta(meta, calc) {
   if (meta.source?.sha256 !== calc.source.sha256) out.push({ severity: stale, message: '原稿のハッシュが meta.json と違います(原稿を変えたら meta.mjs <題材> で書き直します)' });
   else if (meta.slides !== calc.slides) out.push({ severity: 'error', message: `枚数が違います(meta.json ${meta.slides}、原稿 ${calc.slides})。meta.json を手で編集していませんか` });
   if (meta.tokensSha256 && meta.tokensSha256 !== calc.tokensSha256) out.push({ severity: 'warning', message: 'ブランドのトークン(brand/dist/tokens.flat.json)が、メタ情報を書いたときから変わっています。組み立て直して見た目を確かめ、slides:meta を書き直します' });
+  for (const k of calc.canonMissing || []) out.push({ severity: meta.status === 'draft' ? 'warning' : 'error', message: `deck.json か Part が {canon.${k}} を表示しますが、meta.json の canon.${k} が空です。meta.mjs <題材> --set canon.${k}=<値> で入れます(スライドには「〔canon.${k} 未記入〕」と出ます)` });
   if (meta.status !== 'draft') {
     for (const k of ['name', 'commit', 'confirmedAt']) if (!meta.canon?.[k]) out.push({ severity: 'error', message: `canon.${k} が空です。正本の場所・版(コミット)・確認日を書きます` });
     if (!meta.license?.attribution) out.push({ severity: 'error', message: 'license.attribution が空です。出典とライセンスの表示を書きます' });
@@ -102,23 +104,26 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   const args = cli(process.argv.slice(2), ['set', 'exported']);
   try {
     const topic = assertTopic(args.positional[0]);
-    const calc = await computed(topic);
     const existing = readMeta(topic);
+    // --set canon.<key> changes what the slides print, so the manuscript is counted with the value about to be written.
+    const pending = mergeMeta(existing, { source: {}, parts: [] });
+    let setKey = null;
+    if (args.values.has('set')) {
+      const kv = args.values.get('set');
+      const eq = kv.indexOf('=');
+      setKey = eq < 0 ? kv : kv.slice(0, eq);
+      if (eq < 0 || !SETTABLE.test(setKey)) throw new Error(`--set は status / canon.* / license.* / docswell.* の欄だけを、key=value の形で受け付けます(受け取った値: ${kv})`);
+      setPath(pending, setKey, kv.slice(eq + 1));
+      if (!STATUSES.includes(pending.status)) throw new Error(`status は ${STATUSES.join(' / ')} のどれかにします`);
+    }
+    const calc = await computed(topic, pending.canon);
     if (args.flags.has('check')) {
       const problems = compareMeta(existing, calc);
       for (const p of problems) console.log(`  ${p.severity === 'error' ? '✖' : '⚠'} ${metaPath(topic)} ${p.message}`);
       console.log(`meta: errors ${problems.filter((p) => p.severity === 'error').length}, warnings ${problems.filter((p) => p.severity === 'warning').length}`);
       process.exit(problems.some((p) => p.severity === 'error') ? 1 : 0);
     }
-    const meta = mergeMeta(existing, calc);
-    if (args.values.has('set')) {
-      const kv = args.values.get('set');
-      const eq = kv.indexOf('=');
-      const key = eq < 0 ? kv : kv.slice(0, eq);
-      if (eq < 0 || !SETTABLE.test(key)) throw new Error(`--set は status / canon.* / license.* / docswell.* の欄だけを、key=value の形で受け付けます(受け取った値: ${kv})`);
-      setPath(meta, key, kv.slice(eq + 1));
-      if (!STATUSES.includes(meta.status)) throw new Error(`status は ${STATUSES.join(' / ')} のどれかにします`);
-    }
+    const meta = mergeMeta(setKey ? pending : existing, calc);
     if (args.flags.has('exported') || args.values.has('exported')) {
       const pdf = abs(args.values.get('exported') || `${OUT_DIR}/${topic}/export/${topic}.pdf`);
       if (!fs.existsSync(pdf)) throw new Error(`書き出した PDF がありません: ${path.relative(ROOT, pdf).split(path.sep).join('/')}(export.ps1 で書き出します)`);
