@@ -20,6 +20,11 @@ if ([System.IO.Path]::GetFileName($Pptx) -match '[^\x20-\x7E]' -or [System.IO.Pa
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Pdf) | Out-Null
 New-Item -ItemType Directory -Force -Path $PngDir | Out-Null
 $Pdf = Join-Path (Resolve-Path (Split-Path -Parent $Pdf)).Path (Split-Path -Leaf $Pdf)
+# A PDF open in a viewer is locked on Windows; SaveAs would fail with a COM error that does not name the file.
+if (Test-Path $Pdf) {
+  try { $fs = [System.IO.File]::Open($Pdf, 'Open', 'ReadWrite', 'None'); $fs.Close() }
+  catch { throw "Cannot write $Pdf : it is open in another program (a PDF viewer?). Close it and run again." }
+}
 $PngDir = (Resolve-Path $PngDir).Path
 Get-ChildItem $PngDir -Filter s*.png | Remove-Item
 $app = New-Object -ComObject PowerPoint.Application

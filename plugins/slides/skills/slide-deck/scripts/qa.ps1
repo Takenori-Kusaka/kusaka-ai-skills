@@ -1,7 +1,9 @@
 # Layout QA for a slide deck (PowerPoint COM, Windows only).
 #   powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Topic <topic> [-Part pNN] [-Root <dir>]
 #   powershell -ExecutionPolicy Bypass -File <scripts>/qa.ps1 -Pptx <path> -OutDir <dir>
-# Writes sNNN.png (1600x900) and overflow.txt into .tmp/slides/<topic>/qa/ (not committed).
+# Writes one PNG per slide (1600x900) and overflow.txt into .tmp/slides/<topic>/qa/ (not committed).
+# PNG names carry the Part: sNNN_<part>-KK.png (slide number, Part file, order within the Part), read from
+# slidemap.txt that build.mjs writes. With -Part the names are <part>-KK.png. Without a slidemap: sNNN.png.
 # overflow.txt lists: text taller than its box, tables that run into the evidence line, shapes that overlap
 # a table, shapes outside the slide, and fonts that are not installed on this machine.
 # COM needs absolute backslash paths and ASCII file names; this script resolves them.
@@ -22,7 +24,26 @@ $Pptx = (Resolve-Path $Pptx).Path
 if ([System.IO.Path]::GetFileName($Pptx) -match '[^\x20-\x7E]') { throw 'The pptx file name must be ASCII (PowerPoint COM).' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
-Get-ChildItem $OutDir -Filter s*.png | Remove-Item
+Get-ChildItem $OutDir -Filter *.png | Remove-Item
+
+# Slide number -> "sNNN_<part>-KK" from slidemap.txt (lines "S12<TAB>p03<TAB>kind<TAB>title").
+$names = @{}
+$map = Join-Path (Split-Path -Parent $Pptx) 'slidemap.txt'
+if (-not $Part -and (Test-Path $map)) {
+  $within = @{}
+  foreach ($line in [System.IO.File]::ReadAllLines($map, [System.Text.Encoding]::UTF8)) {
+    if ($line -match '^S(\d+)\t([^\t]+)\t') {
+      $n = [int]$Matches[1]; $p = $Matches[2]
+      $within[$p] = 1 + [int]$within[$p]
+      $names[$n] = 's{0:D3}_{1}-{2:D2}' -f $n, $p, $within[$p]
+    }
+  }
+}
+function Get-PngName([int]$n) {
+  if ($Part) { return '{0}-{1:D2}.png' -f $Part, $n }
+  if ($names.ContainsKey($n)) { return $names[$n] + '.png' }
+  return 's{0:D3}.png' -f $n
+}
 
 Add-Type -AssemblyName System.Drawing
 $installed = @{}
@@ -71,17 +92,18 @@ try {
         }
       }
     }
-    $sl.Export((Join-Path $OutDir ("s{0:D3}.png" -f $sl.SlideIndex)), "PNG", 1600, 900)
+    $sl.Export((Join-Path $OutDir (Get-PngName $sl.SlideIndex)), "PNG", 1600, 900)
   }
   $count = $pres.Slides.Count
   $pres.Close()
 } finally {
   $app.Quit()
 }
+if ($names.Count -and $names.Count -ne $count) { $report += "slidemap.txt lists $($names.Count) slides, the pptx has $count (PNG names may be wrong: run build.mjs again)" }
 foreach ($f in ($fonts.Keys | Where-Object { $_ -and $_ -notmatch '^\+' } | Sort-Object)) {
   if (-not (Test-Font $f)) { $report += "FONT not installed: $f (PowerPoint substitutes another face; install it or change deck.json fonts)" }
 }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllLines((Join-Path $OutDir 'overflow.txt'), [string[]]$report, $utf8)
-"slides: $count, png: " + (Get-ChildItem $OutDir -Filter s*.png).Count + ", findings: " + $report.Count
+"slides: $count, png: " + (Get-ChildItem $OutDir -Filter *.png).Count + ", findings: " + $report.Count
 $report

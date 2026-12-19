@@ -190,7 +190,7 @@ export function checkLayoutVariety(slides, lim = densityLimits()) {
     const count = new Map();
     for (const r of content) count.set(layoutSignature(r), (count.get(layoutSignature(r)) || 0) + 1);
     const [sig, n] = [...count].sort((x, y) => y[1] - x[1])[0];
-    if (n / content.length > lim.sameLayoutShareMax) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${n} 枚(${Math.round((n / content.length) * 100)}%)が同じ型(${sig})です(${Math.round(lim.sameLayoutShareMax * 100)}% まで)。全枚を縮小して並べて見ます(brand/08-slides.md 5.2)` });
+    if (n / content.length > lim.sameLayoutShareMax) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${n} 枚(${Math.round((n / content.length) * 100)}%)が同じ型(${sig})です(${Math.round(lim.sameLayoutShareMax * 100)}% まで)。全枚を縮小して並べて見ます(sheet.mjs。brand/08-slides.md 5.2)` });
     const noFigure = content.filter((r) => !(r.built || []).some((b) => FIGURES.has(b.h)) && !r.images).length;
     if (noFigure / content.length > 0.5) out.push({ severity: 'warning', rec: content[0], message: `内容のスライド ${content.length} 枚のうち ${noFigure} 枚に図・グラフ・数がありません(文と表とカードだけ)。関係・順序・構造を文で書いていないかを確かめます(brand/08-slides.md 8 章)` });
   }
