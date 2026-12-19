@@ -90,8 +90,8 @@ Part は `slides/<題材>/deck/pNN.mjs` に、次の形で書く。`import` は�
 export default (L) => {
   const { K, SH, HEX } = L;
   const { x: X, w: W, bodyTop } = L.LAYOUT;
-  L.section('Part 3 役割');
-  L.divider('PART 3', '題', '副題(結論)', ['問い 1', '問い 2', '問い 3'], '発表者ノート');
+  L.section(`Part ${L.no()} 役割`);
+  L.divider(`PART ${L.no()}`, '題', '副題(結論)', ['問い 1', '問い 2', '問い 3'], '発表者ノート');
   {
     const s = L.content('題(主張の文)', { lead: 'リード 1 文', tag: '第 3 章', notes: '発表者ノート', refs: { std: '第 3 章 3.2' } });
     L.table(s, [['見出し 1', '見出し 2'], ['行 1', '…']], { x: X, y: bodyTop, w: W, colW: [4, W - 4], fontSize: L.FS.table, rowH: 0.5 });
@@ -102,7 +102,8 @@ export default (L) => {
 
 | ヘルパー | 使いどころ | 主な引数 |
 | --- | --- | --- |
-| `L.section(title)` | Part の始まり | |
+| `L.section(title)` | Part の始まり。番号は書かず `` `Part ${L.no()} 役割` `` のように `L.no()` で入れる | |
+| `L.no(id?)` | Part の番号。`deck.json` の `parts` の順から出る。引数なしは自分の番号、`L.no('plan')` はほかの Part の番号 | 無い id は、組み立てで止まる |
 | `L.divider(no, title, sub, qs, notes)` | Part の扉。副題で結論を先に言う | `qs` は問いの配列 |
 | `L.content(title, o)` | 内容のスライド。戻り値 `s` に図や表を足す | `lead`・`tag`・`stages`・`notes`・`refs` |
 | `L.table(s, rows, o)` | 表。`rows[0]` が見出し | `x`・`y`・`w`・`colW`・`fontSize`・`rowH` |
@@ -122,6 +123,7 @@ export default (L) => {
 - 表紙の副題は `deck.json` の `subtitle` から出る(改行は行の配列)。元の文書の名前・版・時点は、値を書かず `L.fill('{canon.name} {canon.version}・{canon.confirmedAt} 時点')` で `meta.json` の `canon` から出す
 - 表紙は、生成AIの利用の開示の 1 文を既定で置く(SL11)。最終ページは、名乗りの行と、リンク 3 つまでを置く(SL9)。名乗りの行と既定のリンクは、`deck.json` の `author` に書く
 - 扉の下の「全体の中の位置」と、題の上の 1 行は、道具が描く。Part の側で書くことは無い
+- Part の番号を、数字で書かない。札(`L.section`・`L.divider`)も、ほかの Part への案内(「Part 3 の表」)も `L.no()` で書く。途中に Part を挟むと、番号が `deck.json` の `parts` の順から振り直される。`outline.md` と `PROGRESS.md` でも、Part を番号でなく id で呼ぶ
 - アイコンは、react-icons の `Md…` の名前を文字列で渡す。無い名前は、組み立てで止まる。新しく足さない
 
 ### 注記の種類(`L.note` の `kind`)

@@ -39,7 +39,7 @@ export async function computed(topic, canon) {
     topic,
     title: config.title || '',
     slides: L.slides.length,
-    parts: map.map((m) => ({ file: m.file.replace(`${SLIDES_DIR}/${topic}/`, ''), section: m.section, slides: m.slides })),
+    parts: map.map((m) => ({ file: m.file.replace(`${SLIDES_DIR}/${topic}/`, ''), section: m.section, slides: m.slides, ...(m.missing ? { missing: true } : {}) })),
     source: { sha256: src.sha256, files: src.files.map((f) => f.replace(`${SLIDES_DIR}/${topic}/`, '')) },
     tokensSha256: tokensHash(),
     canonMissing,

@@ -65,8 +65,7 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 
 ## 確かめ方
 
-- `node <scripts>/build.mjs <題材> --check` が、`without refs 0, without notes 0, long titles 0` で終わる
-- `node <scripts>/check.mjs <題材>` のエラーが 0。SL12〜SL16 の警告は 0 にするか、残す理由を記録する(検査の中身は `references/checks.md`)
+- `node <scripts>/run.mjs <題材>`(組み立て → `meta.json` の書き直し → 原稿の検査を 1 回で流す)が、`without refs 0, without notes 0, long titles 0` と、検査のエラー 0 で終わる。SL12〜SL16 の警告は 0 にするか、残す理由を記録する(検査の中身は `references/checks.md`)
 - `node <scripts>/check.mjs <題材> --human` の一覧を 1 行ずつ読み、どの行も「ここで人が判定する・触る」と言える
 - `node <scripts>/meta.mjs <題材> --check` のエラーが 0(`status` が `ready` 以降)
 - `qa.ps1` の出力が `findings: 0`。全枚の画像を目で見た

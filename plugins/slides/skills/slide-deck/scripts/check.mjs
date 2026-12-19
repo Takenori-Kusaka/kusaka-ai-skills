@@ -270,7 +270,16 @@ const lineOfTitle = (src, title) => {
 };
 
 export async function checkTopic(topic, report = new Report('slides'), { rules = expressionRules(), densityLegacy = [] } = {}) {
-  const parts = listParts(topic);
+  let parts;
+  try {
+    parts = listParts(topic);
+  } catch (e) {
+    report.error(`${SLIDES_DIR}/${topic}/deck.json`, 'SL0', `Part の一覧を読めません: ${e.message}`);
+    return { report, human: [] };
+  }
+  const draftMeta = (() => { const m = readMeta(topic); return !m || m.status === 'draft'; })();
+  for (const p of parts.filter((x) => x.missing)) report.add(draftMeta ? 'warning' : 'error', `${SLIDES_DIR}/${topic}/deck.json`, 'SL0', `Part ${p.name} は未作成です(deck.json の parts にあり、${p.rel} が無い)。組み立てでは飛ばします。status が ready 以降はエラーです`);
+  parts = parts.filter((x) => !x.missing);
   const sources = new Map();
   const humanList = [];
   for (const f of [`${SLIDES_DIR}/${topic}/deck.json`, ...parts.map((p) => p.rel)]) {
