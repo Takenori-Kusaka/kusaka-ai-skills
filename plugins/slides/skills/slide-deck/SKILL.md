@@ -53,7 +53,7 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 2. **読み手と用途を聞く(関門)。** 依頼者に聞いて `brief.md` を書く。読み手の人物像のスキルを読み込む(無ければ作る)。元の文書の版を控える。依頼者が、brief と人物像を確かめる
 3. **問いを洗い出す。** 読み手が出す質問・懸念・反論を、言われ方のまま `questions.md` に集め、重さを付ける
 4. **構成案を作る(関門)。** 問いから Part を立て、枚ごとに、題(主張の 1 文)・そこから言えること・伝えることの種類と型・証拠 1 つ・元の文書の根拠を `outline.md` に書く。元の文書の章の順になぞらない。依頼者が承認する
-5. **1 Part を試作する(関門)。** `references/authoring.md` を読んで 1 Part を書き、検査の警告(SL15・SL16)を 0 にし、意匠の読み手の点検(`references/review.md`)を通し、画像にして見せる。依頼者が承認した Part が、量産のお手本になる
+5. **1 Part を試作する(関門)。** `references/authoring.md` を読んで(元の文書が標準・仕様のような正本なら `references/canon-rules.md` も)1 Part を書き、検査の警告(SL15・SL16)を 0 にし、意匠の読み手の点検(`references/review.md`)を通し、画像にして見せる。依頼者が承認した Part が、量産のお手本になる
 6. **量産する。** Part ごとに書き手へ、`references/process.md` の雛形で依頼する。書き手は、担当の範囲の元の文書を全文読み、事実の出どころを `reviews/verify_pNN.md` に残す
 7. **点検する(1 回目)。** 次の 3 つを並行して行う。読者役の点検と、意匠の読み手の点検(`references/review.md`)。元の文書との照合(`references/factcheck.md`。書き手と別の担当)。あわせて `node <scripts>/check.mjs <題材> --human` を実行する
 8. **採否を決め、直す。** 照合の「高」「中」と、読者役の「言えない」「×」は、全部直す。足す指摘は、その枚の密度の上限の中で採る。厳しい事実の書き方と、元の文書に無い提案の扱いは、依頼者に尋ねる
@@ -65,7 +65,7 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 
 ## 確かめ方
 
-- `node <scripts>/run.mjs <題材>`(組み立て → `meta.json` の書き直し → 原稿の検査を 1 回で流す)が、`without refs 0, without notes 0, long titles 0` と、検査のエラー 0 で終わる。SL12〜SL16 の警告は 0 にするか、残す理由を記録する(検査の中身は `references/checks.md`)
+- `node <scripts>/run.mjs <題材>`(組み立て → `meta.json` の書き直し → 原稿の検査を 1 回で流す)が、`without refs 0, without notes 0, long titles 0` と、検査のエラー 0 で終わる。SL12〜SL16 の警告は 0 にするか、残す理由を記録する(検査の中身は `references/checks.md`、規則の置き場の索引は `references/rules.md`)
 - `node <scripts>/check.mjs <題材> --human` の一覧を 1 行ずつ読み、どの行も「ここで人が判定する・触る」と言える
 - `node <scripts>/meta.mjs <題材> --check` のエラーが 0(`status` が `ready` 以降)
 - `qa.ps1` の出力が `findings: 0`。全枚の画像を目で見た

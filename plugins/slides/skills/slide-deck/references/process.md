@@ -63,7 +63,7 @@ brief が固まったら、読み手の人物像のスキル(`persona-<人物像
 - 型の違う枚を 4 種類以上入れる。判断を求める資料なら、要旨の数枚も含める
 - 見せる前に、SL15(密度)と SL16(型の偏り)の警告を 0 にし、意匠の読み手の点検を通す
 - 全枚の画像と、全枚を縮小して並べた一覧(`node <scripts>/sheet.mjs <題材>`)を見せる。指摘を直した 2 版を見せ、承認を得る
-- この段で、平易な言葉の対応表(`plain-terms.md`)と、題材だけの書き手の規則(`AUTHORING.md`)の初版を作る
+- この段で、平易な言葉の対応表(`plain-terms.md`)と、題材だけの書き手の規則(`AUTHORING.md`)の初版を作る。元の文書が正本(標準・仕様・規程)なら、[canon-rules.md](canon-rules.md) を前提にし、`AUTHORING.md` には写さずに指す
 
 文字の量、図の形、型の使い分けは、この段で依頼者に見てもらって決める。量産の後では直しきれない。
 
@@ -82,7 +82,7 @@ Part ごとに、下の雛形で書き手に渡す。お手本、対応表、決
 3. お手本: slides/<題材>/deck/p<お手本>.mjs と、その画像
 4. slides/<題材>/plain-terms.md、questions.md、AUTHORING.md。あれば proposal-addons.md
 5. 元の文書: <写しの場所>、版 <コミット>。担当の範囲は、全文を読む
-6. このスキルの references/authoring.md
+6. このスキルの references/authoring.md。元の文書が正本なら references/canon-rules.md
 
 守ること:
 - 文を書く前に、枚ごとに、伝えることの種類・型・証拠 1 つを決める。同じ型を続けない(SL16)
