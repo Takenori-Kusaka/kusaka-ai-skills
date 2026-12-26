@@ -38,7 +38,7 @@
 | --- | --- | --- |
 | 題材の設定、原稿 | `slides/<題材>/deck.json`、`slides/<題材>/deck/pNN.mjs` | する |
 | メタ情報 | `slides/<題材>/meta.json`(`meta.mjs` が書く) | する |
-| 題材の共通ファイル、点検の記録 | `slides/<題材>/*.md`、`slides/<題材>/reviews/` | する(端末のパスを書かない) |
+| 題材の共通ファイル、点検の出力と記録 | `slides/<題材>/*.md`、`slides/<題材>/reviews/`(採否の記録は `reviews/ledger.json`) | する(端末のパスを書かない) |
 | 記事などに貼る数枚の画像 | `images/slides/<題材>/sNNN.png`、`picked.json`(`pick.mjs` が書く) | する |
 | pptx、PDF、全枚の画像、書き出した文 | `.tmp/slides/<題材>/` | **しない**(`.gitignore` に `.tmp/` を入れる) |
 | 表現と開示の型(任意) | `lint/policies/expressions.json`、`lint/policies/disclosure.json` | 利用する側にあれば、それを使う。無ければ、同梱の `scripts/policies/` を使う |
@@ -72,7 +72,7 @@
 | 欄 | 書くこと |
 | --- | --- |
 | `status` | `draft`(執筆中)→ `ready`(点検と照合を終えた)→ `published`(公開した)。`ready` 以降は、検査の一部が警告からエラーに変わる |
-| `canon` | 元の文書の名前(`name`)、リポジトリ、パス、コミット(`commit`)、版(`version`)、確認日(`confirmedAt`) |
+| `canon` | 元の文書の名前(`name`)、リポジトリ、パス、公開先の URL(`url`)、コミット(`commit`)、版(`version`)、確認日(`confirmedAt`) |
 | `license` | 元の文書のライセンス、出典の表示、改変の内容 |
 | `docswell` | 公開した URL と ID、公開日、差し替えの日。URL は Docswell の形だけを受け付ける。`published` には URL が要る |
 
@@ -82,6 +82,16 @@
 
 - 原稿のハッシュ(`source.sha256`)は、`canon` も含めて数える。`canon` は、スライドに出る値だからである
 - 空の欄を指すと、スライドに「〔canon.<欄> 未記入〕」と出て、SL7 が警告する(`ready` 以降はエラー)
+- `canon.version` には、読み手が版を特定できる値(版の番号、タグ、日付)を書く。作業の状態(書きかけ、発行前)を書く欄ではない。この欄は表紙やフッターに出るので、書いた値は、公開された資料の事実として読まれる
+
+### スライドは、元の文書より先に公開しない
+
+スライドは、元の文書への別の入口である。元の文書が公開されていないうちに公開すると、表紙と根拠の行が、読み手の開けない文書を指す。
+
+- `status` を `published` にするには、`canon.url`(元の文書が公開されている場所)が要る(SL7)
+- `canon.path` が利用する側のリポジトリのファイルで、その front matter が未公開(`published: false`・`private: true`・`draft: true`)なら、`published` はエラーになる
+- 元の文書とスライドを同じ日に出すときは、元の文書を先に公開し、その URL を `canon.url` に書いてから、スライドを公開する
+- 元の文書を公開しないと決めた資料は、表紙と根拠の行を、読み手が開ける場所(公開のリポジトリのパスなど)に書き直し、その URL を `canon.url` に書く
 
 ## 6. コマンド
 
