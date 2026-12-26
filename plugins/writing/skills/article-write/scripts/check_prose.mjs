@@ -5,6 +5,7 @@
 //   node check_prose.mjs <file.md> [...]          指摘があれば終了コード 1
 //   node check_prose.mjs --json <file.md>         結果を JSON で出す
 //   node check_prose.mjs --only L1,L3 <file.md>   決まりを絞る
+//   node check_prose.mjs --type 手順 <file.md>    文書の型ごとの決まりも見る(手順、解説)
 //
 // 決まり(番号は prose-standard.md の「検査」の欄と同じ):
 //   P1 8 文以上の段落                         P2 1 文だけの段落が半分を超える
@@ -12,6 +13,10 @@
 //   T1 3 文以上のセル                          T2 1 列の表
 //   K1 同じ行き先へのリンクが 2 回以上          K2 リンクの文字が「こちら」「ここ」か URL
 //   H1 見出しの頭の番号                        H2 見出しの段を飛ばす      H3 見出しの直後に下の段の見出し
+//   D1 コードの字体の語を、表や図で、文での説明より先に使う
+// 型ごとの決まり(--type を付けたとき):
+//   手順 S1 番号つきの手順が無い   S2 冒頭に前提が無い   S3 出るはずの結果が無い   S4 見出しが問いや名詞(理由、根拠、背景)
+//   解説 E1 番号つきの手順がある
 //
 // 見ないもの: frontmatter、コードのブロック、引用、:::で始まる囲み、HTML のコメント。
 
@@ -46,7 +51,7 @@ export function blocks(markdown) {
     const n = i + 1;
     const f = /^\s*(`{3,}|~{3,})/.exec(raw);
     if (fence) { if (f && raw.trim().startsWith(fence)) fence = null; continue; }
-    if (f) { flush(); fence = f[1]; out.push({ type: 'code', line: n }); continue; }
+    if (f) { flush(); fence = f[1]; out.push({ type: 'code', line: n, lang: raw.trim().slice(f[1].length).trim().toLowerCase() }); continue; }
     if (/^:::/.test(raw)) { flush(); box = !box && !/^:::\s*$/.test(raw); continue; }
     if (box || /^\s*>/.test(raw) || /^\s*<!--.*-->\s*$/.test(raw)) { flush(); continue; }
     if (!raw.trim()) { flush(); continue; }
@@ -61,7 +66,7 @@ export function blocks(markdown) {
     if (li) {
       const depth = li[1].length;
       if (!cur || cur.type !== 'list') { flush(); cur = { type: 'list', line: n, items: [] }; }
-      cur.items.push({ line: n, depth, text: li[3] });
+      cur.items.push({ line: n, depth, text: li[3], num: /^\d/.test(li[2]) ? parseInt(li[2], 10) : null });
       continue;
     }
     if (cur && cur.type === 'list' && /^\s{2,}\S/.test(raw)) { cur.items[cur.items.length - 1].text += ` ${raw.trim()}`; continue; }
@@ -69,7 +74,18 @@ export function blocks(markdown) {
     cur.text += raw.trim();
   }
   flush();
-  return out;
+  // 番号つきの手順の間にコードや短い文をはさんでも、番号が続いていれば 1 つの手順として見る
+  const merged = [];
+  let open = null;
+  for (const b of out) {
+    if (b.type === 'list' && b.items[0].num !== null) {
+      const last = open ? open.items[open.items.length - 1].num : null;
+      if (open && b.items[0].num === last + 1) { open.items.push(...b.items); continue; }
+      open = b;
+    } else if (b.type === 'heading') open = null;
+    merged.push(b);
+  }
+  return merged;
 }
 
 function endsAsSentence(text) {
@@ -77,7 +93,7 @@ function endsAsSentence(text) {
 }
 
 /** 指摘の一覧を返す。[{ rule, line, message }] */
-export function check(markdown, { only = null } = {}) {
+export function check(markdown, { only = null, type = null } = {}) {
   const found = [];
   const add = (rule, line, message) => { if (!only || only.includes(rule)) found.push({ rule, line, message }); };
   const bs = blocks(markdown);
@@ -108,6 +124,8 @@ export function check(markdown, { only = null } = {}) {
         const ended = g.filter((it) => endsAsSentence(it.text)).length;
         if (ended && ended !== g.length) add('L1', g[0].line, `箇条書きの ${g.length} 項目のうち ${ended} 項目だけが、文で終わっています。形をそろえます`);
         for (const it of g) {
+          // 番号つきの手順は、動作の後に結果や理由を続けてよい(GS procedures)。文章になった項目を見るのは、箇条書きだけ
+          if (it.num !== null) continue;
           const body = stripInline(it.text);
           const n = sentences(body) + (endsAsSentence(it.text) ? 0 : (body.trim() ? 1 : 0));
           if (n >= 2 && !/^[^。]{1,40}[:：]\s*\S/.test(body)) add('L3', it.line, `箇条書きの項目が ${n} 文あります。段落にするか、「語: 説明」の形に直します`);
@@ -146,6 +164,34 @@ export function check(markdown, { only = null } = {}) {
   for (let i = 0; i + 1 < bs.length; i += 1) {
     if (bs[i].type === 'heading' && bs[i + 1].type === 'heading' && bs[i + 1].level > bs[i].level && bs[i].level >= 2) add('H3', bs[i + 1].line, `見出し「${bs[i].text}」の直後に、下の段の見出しがあります。短い導入を書きます`);
   }
+  // D1 コードの字体の語が、表や図に先に出て、文での説明が後に来る
+  const raw = String(markdown).replace(/\r\n/g, '\n').split('\n');
+  const firstProse = new Map();
+  for (const p of paras) for (const m of p.text.matchAll(/`([^`]+)`/g)) if (!firstProse.has(m[1])) firstProse.set(m[1], p.line);
+  const reported = new Set();
+  for (const t of bs.filter((b) => b.type === 'table')) {
+    for (let i = t.line; i < raw.length && /^\s*\|/.test(raw[i - 1] || '|'); i += 1) {
+      for (const m of (raw[i - 1] || '').matchAll(/`([A-Za-z][\w.-]*(?: [a-z]+)?)`/g)) {
+        const term = m[1];
+        const at = firstProse.get(term);
+        if (!reported.has(term) && at !== undefined && at > i && /^[a-z][a-z0-9-]{2,}( [a-z]+)?$/.test(term)) { reported.add(term); add('D1', i, `「${term}」を、文で説明する(${at} 行目)より先に、表で使っています。最初に出る所で説明します`); }
+      }
+    }
+  }
+
+  if (type === '手順') {
+    const steps = bs.filter((b) => b.type === 'list' && b.items[0].num !== null && b.items.length >= 2);
+    if (!steps.length) add('S1', 1, '手順の型ですが、番号つきの手順がありません。順番のある動作は、番号つきで書きます');
+    const firstHead = heads.length ? heads[0].line : Infinity;
+    const lead = paras.filter((p) => p.line < firstHead).map((p) => p.text).join('');
+    if (!/前提|要るもの|必要なもの|用意/.test(lead)) add('S2', 1, '冒頭に、前提(読み手が先に用意するもの、前提にする知識)がありません。前提は、手順の前に書きます');
+    const hasResult = bs.some((b) => b.type === 'code' && ['text', 'console', 'output', 'log', 'plaintext'].includes(b.lang));
+    if (!hasResult) add('S3', 1, '出るはずの結果を示すブロック(text、console など)がありません。読み手が、うまくいったかを確かめられるようにします');
+    for (const h of heads) if (/^(なぜ|どうして)|[かの]？?$|？$|(理由|根拠|背景|経緯|について)$/.test(h.text)) add('S4', h.line, `手順の型に、解説の形の見出しがあります: ${h.text}。解説は別の文書に置いてリンクするか、見出しを動作で書きます`);
+  }
+  if (type === '解説') {
+    for (const l of bs.filter((b) => b.type === 'list' && b.items[0].num !== null && b.items.length >= 3)) add('E1', l.line, '解説の型に、番号つきの手順があります。手順は別の文書に置いてリンクします');
+  }
   return found.sort((a, b) => a.line - b.line);
 }
 
@@ -153,12 +199,14 @@ function main(argv) {
   const json = argv.includes('--json');
   const oi = argv.indexOf('--only');
   const only = oi >= 0 ? argv[oi + 1].split(',') : null;
-  const files = argv.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1));
-  if (!files.length) { console.error('使い方: node check_prose.mjs [--json] [--only L1,L3] <file.md> [...]'); return 2; }
+  const ti = argv.indexOf('--type');
+  const type = ti >= 0 ? argv[ti + 1] : null;
+  const files = argv.filter((a, i) => !a.startsWith('--') && !(oi >= 0 && i === oi + 1) && !(ti >= 0 && i === ti + 1));
+  if (!files.length) { console.error('使い方: node check_prose.mjs [--json] [--only L1,L3] [--type 手順|解説] <file.md> [...]'); return 2; }
   const result = {};
   let total = 0;
   for (const f of files) {
-    const found = check(fs.readFileSync(f, 'utf8'), { only });
+    const found = check(fs.readFileSync(f, 'utf8'), { only, type });
     result[f] = found;
     total += found.length;
     if (!json) for (const x of found) console.log(`${f}:${x.line} [${x.rule}] ${x.message}`);
