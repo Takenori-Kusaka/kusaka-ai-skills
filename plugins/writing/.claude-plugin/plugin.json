@@ -1,0 +1,7 @@
+{
+  "name": "writing",
+  "description": "決まった読み手に向けた記事や説明の文章を、主張を先に決めてから書き、文章として読めるかを別の読み手に見てもらう",
+  "version": "0.1.0",
+  "author": { "name": "Takenori Kusaka" },
+  "license": "MIT"
+}
