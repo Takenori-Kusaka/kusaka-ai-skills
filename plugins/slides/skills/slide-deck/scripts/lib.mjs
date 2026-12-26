@@ -75,13 +75,17 @@ export function layoutFrom(tokens = loadTokens()) {
 
 /**
  * Fonts. Headings and body use the brand's heading face (slide text is figure text). The code face of the brand is
- * not installed with Windows, and PowerPoint renders with installed faces only, so code uses the face the brand names
- * as its substitute. A deck may override any of them in deck.json ("fonts"); qa.ps1 reports faces that are not installed.
+ * not installed with Windows, and PowerPoint renders with installed faces only, so code uses a face that ships with
+ * Windows. It is Consolas, not BIZ UDGothic: in the 1600x900 images that qa.ps1 writes (the ones the reader checks
+ * and that slide hosts show at a similar size), the underscore of BIZ UDGothic is not visible at code sizes
+ * (tool_name reads as "tool name"), so a reader cannot copy the code. Japanese in code falls back to the theme's
+ * East Asian face. A deck may override any of them in deck.json ("fonts"); qa.ps1 reports faces
+ * that are not installed.
  */
 export function defaultFonts(tokens = loadTokens()) {
   const [face] = tokens['font.family.heading'] || [];
   if (typeof face !== 'string') throw new Error('brand token font.family.heading is missing');
-  return { head: face, body: face, mono: 'BIZ UDGothic' };
+  return { head: face, body: face, mono: 'Consolas' };
 }
 
 /** The person the deck speaks for, from deck.json "author": { line, name, links: [{ label, url }] }. name goes to the pptx properties. */
