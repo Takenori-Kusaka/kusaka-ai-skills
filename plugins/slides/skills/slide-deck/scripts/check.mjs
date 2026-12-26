@@ -18,6 +18,7 @@
 //   SL14 初出で定義していない記号・略号(G-3、SG-0、EV-0149、ADR、RACI など)。記号の系統ごとに、最初に出たスライドで警告
 //   SL15 密度の上限(brand/08-slides.md 7 章。面の文字数、1 行の字数、並べる項目、注記、表)。draft のあいだは警告、ready 以降はエラー
 //   SL16 型の偏り(同じ型の内容のスライドが 4 枚以上続く、1 つの型が 4 割を超える、図の無い枚が半分を超える。brand/08-slides.md 5.2)。警告
+//   SL17 点検の記録(reviews/ledger.json)。読者役の点検と照合の指摘に、1 件ずつ採否があり、直し終えた版が今の原稿と同じ。draft のあいだは警告、ready 以降はエラー
 //   SL12〜SL14 は「読者に伝わるか」の機械で見られる一部です(references/authoring.md)。残りは読者役の点検が見ます(references/review.md)
 //
 // 見た目(はみ出し・重なり)は機械では PowerPoint が要るので、qa.ps1 で検査します(references/layout-qa.md)。
@@ -29,6 +30,7 @@ import { readJson, readPolicy, Report, parseArgs, finish, isMain, findLocalPaths
 import { ROOT, TOKENS_PATH, brandHexes, humanHexes, authorOf } from './lib.mjs';
 import { helpIfAsked, assemble, findProblems, listParts, listTopics, slideText, OUT_DIR, SLIDES_DIR } from './deck.mjs';
 import { computed, compareMeta, readMeta, metaPath } from './meta.mjs';
+import { checkTopicLedger, ledgerPath } from './reviews.mjs';
 
 const EXPRESSIONS = 'expressions.json';
 
@@ -344,9 +346,10 @@ export const RULE_SOURCES = {
   SL14: 'references/authoring.md 1 節「言葉」、kusaka-brand 04-writing-mechanics.md 5 節',
   SL15: 'kusaka-brand 08-slides.md 7 節。値はトークン slide.density.*、deck.json の density',
   SL16: 'kusaka-brand 08-slides.md 5.1・5.2・8 節。値はトークン slide.density.sameLayout*、deck.json の density。承知は deck.json の accept',
+  SL17: 'references/review.md 3 節「点検の記録」。記録は reviews.mjs が書く',
 };
 
-export async function checkTopic(topic, report = new Report('slides'), { rules = expressionRules(), densityLegacy = [] } = {}) {
+export async function checkTopic(topic, report = new Report('slides'), { rules = expressionRules(), densityLegacy = [], reviewLegacy = [] } = {}) {
   report.sources ??= RULE_SOURCES;
   let parts;
   try {
@@ -433,6 +436,8 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
 
   report.file(metaPath(topic));
   for (const p of compareMeta(meta, await computed(topic))) report.add(p.severity, metaPath(topic), 'SL7', p.message);
+  // SL17: what the reviewers found, what was decided for each finding, and which version the decisions ended in.
+  for (const p of checkTopicLedger(topic, meta, { legacy: reviewLegacy.includes(topic) })) report.add(p.severity, ledgerPath(topic), 'SL17', p.message);
 
   const dir = path.join(ROOT, OUT_DIR, topic);
   fs.mkdirSync(dir, { recursive: true });
@@ -441,19 +446,20 @@ export async function checkTopic(topic, report = new Report('slides'), { rules =
 }
 
 if (isMain(import.meta.url)) {
-  helpIfAsked('使い方: node check.mjs [<題材>…] [--strict] [--report out.json] [--human] [--quiet] [--density-legacy=<題材>[,<題材>]]\n原稿を検査します(SL1〜SL16。中身は references/checks.md)。題材を省くと slides/ の全ての題材を見ます。エラーがあれば非 0、--strict は警告でも非 0 で終わります。--human は、人が触る場所の色を使った行を表示します。--density-legacy は、密度の検査(SL15)ができる前に公開した題材の超過を、警告にとどめます。');
+  helpIfAsked('使い方: node check.mjs [<題材>…] [--strict] [--report out.json] [--human] [--quiet] [--density-legacy=<題材>[,<題材>]] [--review-legacy=<題材>[,<題材>]]\n原稿を検査します(SL1〜SL17。中身は references/checks.md)。題材を省くと slides/ の全ての題材を見ます。エラーがあれば非 0、--strict は警告でも非 0 で終わります。--human は、人が触る場所の色を使った行を表示します。--density-legacy は、密度の検査(SL15)ができる前に公開した題材の超過を、警告にとどめます。--review-legacy は、点検の記録(SL17)ができる前に公開した題材の欠けを、警告にとどめます。');
   const args = parseArgs();
   const report = new Report('slides');
   const topics = args.positional.length ? args.positional : listTopics();
   // Run from the wrong place, the tools see no topic at all; that must fail, not pass with nothing checked.
   if (!topics.length) report.error(SLIDES_DIR, 'SL0', `題材が 1 つもありません(${path.join(ROOT, SLIDES_DIR)})。スライドを置くリポジトリのルートで実行するか、--root=<dir> を渡します`);
   const densityLegacy = (args.values.get('density-legacy') || '').split(',').filter(Boolean);
+  const reviewLegacy = (args.values.get('review-legacy') || '').split(',').filter(Boolean);
   for (const topic of topics) {
     if (!listTopics().includes(topic)) {
       report.error(`${SLIDES_DIR}/${topic}`, 'SL0', `題材 ${topic} がありません(${SLIDES_DIR}/${topic}/deck.json)`);
       continue;
     }
-    const r = await checkTopic(topic, report, { densityLegacy });
+    const r = await checkTopic(topic, report, { densityLegacy, reviewLegacy });
     // SL8 is a list for a person to read, not a finding: 丹 must mean "a person judges or touches this".
     console.log(`  ${topic}: スライド ${r.slides ?? 0} 枚、丹(人が触る場所の色)の使用 ${r.human.length} 箇所 → ${OUT_DIR}/${topic}/human-usage.txt`);
     if (args.flags.has('human')) for (const h of r.human) console.log(`    丹 ${h}`);

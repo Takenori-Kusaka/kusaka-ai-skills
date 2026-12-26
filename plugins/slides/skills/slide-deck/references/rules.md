@@ -27,7 +27,7 @@
 | SL4 根拠の行 | brand `08-slides.md` 6.6、[authoring.md](authoring.md) 3 節 | `deck.json` の `refs`・`refMax` |
 | SL5 発表者ノート | [authoring.md](authoring.md) 3 節 | `deck.json` の `notesMin`・`notesMax` |
 | SL6 斜体、純白・純黒、トークンに無い色 | brand `02-typography.md` 4 節、`08-slides.md` 4 節 | トークン `slide.color.*`・`color.*` |
-| SL7 `meta.json` と原稿のずれ | [setup.md](setup.md) 5 節 | `meta.mjs` が書く(手で書くのは `status`・`canon`・`license`・`docswell`) |
+| SL7 `meta.json` と原稿のずれ、元の文書の公開 | [setup.md](setup.md) 5 節 | `meta.mjs` が書く(手で書くのは `status`・`canon`・`license`・`docswell`) |
 | SL8 人が触る場所の色の一覧 | brand `08-slides.md` 4.1・4.2、`09-calm.md`、[authoring.md](authoring.md) 4 節「色」 | ― (人が 1 行ずつ読む) |
 | SL9 表紙と最終ページ | brand `08-slides.md` 5 節(型の表)、`06-identity.md` | `deck.json` の `author` |
 | SL10 pptxgenjs を直接呼ぶ | [authoring.md](authoring.md) 4 節 | ― |
@@ -37,6 +37,7 @@
 | SL14 記号・略号の初出 | [authoring.md](authoring.md) 1 節「言葉」、brand `04-writing-mechanics.md` 5 節 | `deck.json` の `reader.knownTerms`。言い換えは題材の `plain-terms.md` |
 | SL15 密度 | brand `08-slides.md` 7 節、[authoring.md](authoring.md) 1 節「量」 | トークン `slide.density.*`、`deck.json` の `density` |
 | SL16 型の偏り | brand `08-slides.md` 5.1・5.2・8 節、[authoring.md](authoring.md) 1 節「書く前に」 | トークン `slide.density.sameLayoutRunMax`・`sameLayoutShareMax`、`deck.json` の `density`。続く型の承知は `deck.json` の `accept` |
+| SL17 点検の記録 | [review.md](review.md) 3 節 | `slides/<題材>/reviews/ledger.json`(`reviews.mjs` が書く。手で書くのは採否と理由) |
 
 `qa.ps1` の検出(はみ出し、表の食い込み、重なり、入っていない書体)は [layout-qa.md](layout-qa.md)、配置の数値は [authoring.md](authoring.md) 5 節にある。
 

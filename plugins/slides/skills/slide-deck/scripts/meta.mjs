@@ -58,11 +58,25 @@ export function mergeMeta(existing, calc) {
     parts: calc.parts,
     source: calc.source,
     tokensSha256: calc.tokensSha256,
-    canon: e.canon || { name: '', repository: '', path: '', commit: '', version: '', confirmedAt: '' },
+    canon: e.canon || { name: '', repository: '', path: '', url: '', commit: '', version: '', confirmedAt: '' },
     license: e.license || { canon: '', attribution: '', changes: '' },
     docswell: Object.assign({ url: null, id: null, publishedAt: null, replacedAt: null }, e.docswell || {}),
     export: Object.assign({ at: null, sourceSha256: null, slides: null, pdfSha256: null }, e.export || {}),
   };
+}
+
+/**
+ * Whether the source document named by canon.path is a file of this repository that still says it is not public
+ * (front matter "published: false", "private: true" or "draft: true"). null when there is no such file or no front matter.
+ */
+export function canonUnpublished(canon) {
+  if (!canon?.path) return null;
+  const p = abs(canon.path);
+  if (!fs.existsSync(p) || !fs.statSync(p).isFile()) return null;
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(p, 'utf8'));
+  if (!m) return null;
+  const hit = /^(published:\s*false|private:\s*true|draft:\s*true)\s*$/m.exec(m[1]);
+  return hit ? hit[1].replace(/\s+/g, ' ') : null;
 }
 
 /**
@@ -83,6 +97,12 @@ export function compareMeta(meta, calc) {
     if (!meta.license?.attribution) out.push({ severity: 'error', message: 'license.attribution が空です。出典とライセンスの表示を書きます' });
   }
   if (meta.status === 'published' && !meta.docswell?.url) out.push({ severity: 'error', message: 'status が published なのに docswell.url が空です' });
+  // A deck is a second entrance to its source document. Published before the source, it points the reader at something they cannot open.
+  if (meta.status === 'published') {
+    if (!/^https?:\/\/\S+$/.test(meta.canon?.url || '')) out.push({ severity: 'error', message: 'status が published なのに canon.url が空です。元の文書が公開されている場所の URL を書きます(meta.mjs <題材> --set canon.url=<URL>)。元の文書がまだ公開されていないなら、スライドを先に公開しません' });
+    const closed = (calc.canonUnpublished !== undefined ? calc.canonUnpublished : canonUnpublished(meta.canon));
+    if (closed) out.push({ severity: 'error', message: `status が published ですが、元の文書(${meta.canon.path})は未公開です(${closed})。元の文書を先に公開するか、スライドを非公開に戻して status を ready にします` });
+  }
   if (meta.docswell?.url && !/^https:\/\/www\.docswell\.com\/s\//.test(meta.docswell.url)) out.push({ severity: 'error', message: `docswell.url が Docswell のスライドの URL の形ではありません: ${meta.docswell.url}` });
   if (meta.docswell?.url && meta.export?.sourceSha256 && meta.export.sourceSha256 !== calc.source.sha256) out.push({ severity: 'warning', message: '公開中のスライド(Docswell)は、今の原稿より前の原稿から書き出したものです。書き出し直して、同じ URL で差し替えます(依頼者の承認が要ります)' });
   return out;
