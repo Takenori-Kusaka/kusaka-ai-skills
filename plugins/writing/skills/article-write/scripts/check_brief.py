@@ -6,6 +6,7 @@
   python3 check_brief.py --allow-unapproved brief.yaml   # 承認の前に、形だけを確かめる
 
 確かめること:
+  - type が、手順、解説、リファレンス、チュートリアルのどれか
   - reader、after_reading、claim、supports がある
   - claim が 1 文で、80 字まで
   - supports が 1〜3 つ
@@ -21,6 +22,7 @@ import sys
 CLAIM_MAX = 80
 SUPPORTS_MAX = 3
 REQUIRED = ('reader', 'after_reading', 'claim')
+TYPES = ('手順', '解説', 'リファレンス', 'チュートリアル')
 PASSIVE_ENDINGS = ('理解する', '理解できる', '知る', '知ることができる', '分かる', 'わかる')
 
 
@@ -58,6 +60,8 @@ def check(fields, supports, allow_unapproved=False):
     for key in REQUIRED:
         if not fields.get(key, '').strip():
             problems.append(f'{key} が空です')
+    if fields.get('type', '').strip() not in TYPES:
+        problems.append('type(文書の型)が、' + '、'.join(TYPES) + ' のどれでもありません。型が 2 つ要るなら、記事を分けます')
     claim = fields.get('claim', '').strip()
     if claim:
         if len(claim) > CLAIM_MAX:
