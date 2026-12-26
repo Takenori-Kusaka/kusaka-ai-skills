@@ -13,7 +13,7 @@
 //   K1 同じ行き先へのリンクが 2 回以上          K2 リンクの文字が「こちら」「ここ」か URL
 //   H1 見出しの頭の番号                        H2 見出しの段を飛ばす      H3 見出しの直後に下の段の見出し
 //
-// 見ないもの: frontmatter、コードのブロック、引用、:::で始まる囲み。
+// 見ないもの: frontmatter、コードのブロック、引用、:::で始まる囲み、HTML のコメント。
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +48,7 @@ export function blocks(markdown) {
     if (fence) { if (f && raw.trim().startsWith(fence)) fence = null; continue; }
     if (f) { flush(); fence = f[1]; out.push({ type: 'code', line: n }); continue; }
     if (/^:::/.test(raw)) { flush(); box = !box && !/^:::\s*$/.test(raw); continue; }
-    if (box || /^\s*>/.test(raw)) { flush(); continue; }
+    if (box || /^\s*>/.test(raw) || /^\s*<!--.*-->\s*$/.test(raw)) { flush(); continue; }
     if (!raw.trim()) { flush(); continue; }
     const h = /^(#{1,6})\s+(.*)$/.exec(raw);
     if (h) { flush(); out.push({ type: 'heading', line: n, level: h[1].length, text: h[2].trim() }); continue; }
@@ -87,8 +87,10 @@ export function check(markdown, { only = null } = {}) {
     const n = sentences(stripInline(p.text));
     if (n >= 8) add('P1', p.line, `段落が ${n} 文あります。7 文を超えたら分けます`);
   }
-  const single = paras.filter((p) => sentences(stripInline(p.text)) <= 1).length;
-  if (paras.length >= P2_MIN_PARAGRAPHS && single * 2 > paras.length) add('P2', paras[0].line, `段落 ${paras.length} 個のうち ${single} 個が 1 文だけです。まとめて段落にするか、箇条書きにします`);
+  // コード、箇条書き、表を導く 1 文と、URL だけの行は、段落に数えない(導入の文は、基準が求めている)
+  const prose = paras.filter((p) => { const next = bs[bs.indexOf(p) + 1]; return !(next && ['code', 'list', 'table'].includes(next.type)) && !/^<?https?:\/\/\S+>?$/.test(p.text.trim()); });
+  const single = prose.filter((p) => sentences(stripInline(p.text)) <= 1).length;
+  if (prose.length >= P2_MIN_PARAGRAPHS && single * 2 > prose.length) add('P2', prose[0].line, `段落 ${prose.length} 個のうち ${single} 個が 1 文だけです。まとめて段落にするか、箇条書きにします`);
 
   for (const l of bs.filter((b) => b.type === 'list')) {
     const depths = [...new Set(l.items.map((i) => i.depth))];
