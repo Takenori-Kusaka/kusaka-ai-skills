@@ -11,7 +11,7 @@
 | `react`、`react-dom`、`react-icons`、`sharp` | `build.mjs`(アイコンを画像にする)、`pick.mjs`・`sheet.mjs`(画像を縮める) | 同上 |
 | PowerShell と PowerPoint(Windows) | `qa.ps1`、`export.ps1`(PowerPoint の COM を使う) | PowerPoint の入った Windows でだけ動く |
 | kusaka-brand のトークンの写し | `.mjs` の全部(色、文字の大きさ、密度の上限を読む) | 2 節 |
-| 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体は、ブランドのトークン `font.family.heading` の先頭。コードの列だけ BIZ UDGothic(ブランドが定める代わりの書体)。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
+| 書体 | PowerPoint が、書き出す機械に入っている書体で組む | 既定の書体は、ブランドのトークン `font.family.heading` の先頭。コードの列だけ Consolas(Windows に入っている等幅の書体。ブランドが定める代わりの書体 BIZ UDGothic は、1600×900 の画像で下線 `_` が見えなくなり、コードを写せなくなるので使わない)。入っていない書体は `qa.ps1` が `FONT not installed` と報告する |
 
 - `check.mjs`、`text.mjs`、`meta.mjs` は、アイコンを描かない。ただし `pptxgenjs` は要る
 - npm のパッケージは、**スライドを置くリポジトリの `node_modules`** から読む。道具の置き場(写し、プラグイン)には依らない
