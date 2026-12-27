@@ -6,7 +6,9 @@
   python3 check_brief.py --allow-unapproved brief.yaml   # 承認の前に、形だけを確かめる
 
 確かめること:
-  - type が、手順、解説、リファレンス、チュートリアルのどれか
+  - type が、実測、手順、解説、リファレンス、チュートリアルのどれか
+  - learning(学び)と evidence(自分で得た結果)がある(リファレンスを除く)
+  - --body を付けたとき、evidence の値が本文に出ている
   - reader、after_reading、claim、supports がある
   - claim が 1 文で、80 字まで
   - supports が 1〜3 つ
@@ -22,7 +24,8 @@ import sys
 CLAIM_MAX = 80
 SUPPORTS_MAX = 3
 REQUIRED = ('reader', 'after_reading', 'claim')
-TYPES = ('手順', '解説', 'リファレンス', 'チュートリアル')
+NO_LEARNING_NEEDED = ('リファレンス',)
+TYPES = ('実測', '手順', '解説', 'リファレンス', 'チュートリアル')
 PASSIVE_ENDINGS = ('理解する', '理解できる', '知る', '知ることができる', '分かる', 'わかる')
 
 
@@ -34,25 +37,41 @@ def unquote(value):
     return match.group(2) if match else value
 
 
+LISTS = ('supports', 'evidence', 'must_keep')
+
+
 def parse(text):
-    """Read the flat key: value form of the template. Returns (fields, supports)."""
-    fields, supports, in_supports = {}, [], False
+    """Read the flat key: value form of the template. Returns (fields, supports); evidence and must_keep are lists in fields."""
+    fields, lists, current = {}, {name: [] for name in LISTS}, None
     for raw in text.splitlines():
         line = raw.rstrip()
         if not line.strip() or line.lstrip().startswith('#'):
             continue
         item = re.match(r'^\s+-\s+(.*)$', line)
-        if in_supports and item:
-            supports.append(unquote(item.group(1)))
+        if current and item:
+            lists[current].append(unquote(item.group(1)))
             continue
         pair = re.match(r'^([A-Za-z_]+):\s*(.*)$', line)
         if not pair:
             continue
         key, value = pair.group(1), pair.group(2)
-        in_supports = key == 'supports'
-        if not in_supports:
+        current = key if key in LISTS else None
+        if current is None:
             fields[key] = unquote(value)
-    return fields, supports
+    fields['evidence'], fields['must_keep'] = lists['evidence'], lists['must_keep']
+    return fields, lists['supports']
+
+
+def missing_evidence(fields, body):
+    """Evidence whose value (the text itself, or its first figure) does not appear in the body."""
+    flat = re.sub(r'[\s,]', '', body)
+    out = []
+    for item in fields.get('evidence') or []:
+        figure = re.search(r'\d[\d,]*(?:\.\d+)?\s*[^\s\d、。()（）]{0,4}', item)
+        needles = [re.sub(r'[\s,]', '', item)] + ([re.sub(r'[\s,]', '', figure.group(0))] if figure else [])
+        if not any(n and n in flat for n in needles):
+            out.append(item)
+    return out
 
 
 def check(fields, supports, allow_unapproved=False):
@@ -62,6 +81,11 @@ def check(fields, supports, allow_unapproved=False):
             problems.append(f'{key} が空です')
     if fields.get('type', '').strip() not in TYPES:
         problems.append('type(文書の型)が、' + '、'.join(TYPES) + ' のどれでもありません。型が 2 つ要るなら、記事を分けます')
+    if fields.get('type', '').strip() not in NO_LEARNING_NEEDED:
+        if not fields.get('learning', '').strip():
+            problems.append('learning(学び)が空です。測った、試した結果と、だからどうするかを書きます。書けないなら、公開情報のまとめです。測ってから書くか、書かない案を出します')
+        if not fields.get('evidence'):
+            problems.append('evidence(自分で得た結果)が空です。他の人の実測の引用は、証拠に数えません')
     claim = fields.get('claim', '').strip()
     if claim:
         if len(claim) > CLAIM_MAX:
@@ -84,10 +108,15 @@ def main():
     parser = argparse.ArgumentParser(description='主張の案のファイルの形を確かめる')
     parser.add_argument('file')
     parser.add_argument('--allow-unapproved', action='store_true', help='承認の日が無くても通す(承認の前に、形だけを確かめる)')
+    parser.add_argument('--body', help='本文のファイル。evidence の値が、本文に出ているかを確かめる')
     args = parser.parse_args()
     with open(args.file, encoding='utf-8') as handle:
         fields, supports = parse(handle.read())
     problems = check(fields, supports, args.allow_unapproved)
+    if args.body:
+        with open(args.body, encoding='utf-8') as handle:
+            for item in missing_evidence(fields, handle.read()):
+                problems.append(f'evidence が本文にありません: {item}。外すなら、先に依頼者に見せます')
     for problem in problems:
         print(f'  x {problem}')
     print(f'brief: problems {len(problems)}')

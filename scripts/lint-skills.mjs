@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // 全スキルが docs/design-policy.md に合っているかを検査する。Node の標準の機能だけで動く。
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HELP = `使い方:
   node scripts/lint-skills.mjs [--plugin <プラグインの名前>]
+  node scripts/lint-skills.mjs --record-rules <番号>   決まりのファイルの変更を、docs/rule-changes.md の記録と結びつける
 
 検査すること(誤りが 1 件でもあれば、終了コード 1):
   - marketplace.json の plugins と、plugins/ のフォルダ、各 plugin.json の name が合う
@@ -34,6 +36,32 @@ const FORBIDDEN = [
 const TEXT_FILE = /\.(md|py|sh|mjs|js|json|txt|ya?ml|drawio|css|html|ps1)$/;
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// 決まりのファイル(基準、検査、読み手への依頼文)。変えたら、docs/rule-changes.md に記録が要る(design-policy.md「決まりを足す・変えるとき」)
+const RULE_FILE = /(?:references\/(?:[a-z-]*(?:standard|checks|rules|request|review|template|skeletons|factcheck)[a-z-]*)\.md|scripts\/(?:check[_-]?[a-z_]*|compare_size|list_dropped)\.(?:mjs|py)|scripts\/policies\/[a-z-]+\.json)$/;
+const RULE_LOCK = join(repoRoot, 'docs', 'rule-changes.lock.json');
+const RULE_ITEMS = ['直したい欠陥', '守るもの', '守る決まり', '当てた結果', '持ち主が見たもの'];
+
+function ruleHashes() {
+  const out = {};
+  for (const f of filesUnder(join(repoRoot, 'plugins'))) {
+    const rel = relative(repoRoot, f).replaceAll('\\', '/');
+    if (RULE_FILE.test(rel)) out[rel] = createHash('sha256').update(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n')).digest('hex');
+  }
+  return out;
+}
+
+/** 記録の 1 件に欠けている項目。持ち主が見たものは、日付が要る */
+function ruleRecordProblems(id) {
+  const text = existsSync(join(repoRoot, 'docs', 'rule-changes.md')) ? readFileSync(join(repoRoot, 'docs', 'rule-changes.md'), 'utf8').replace(/\r\n?/g, '\n') : '';
+  const part = text.split(/^## /m).find((x) => x.startsWith(`${id} `));
+  if (!part) return [`docs/rule-changes.md に ${id} がありません`];
+  const got = Object.fromEntries([...part.matchAll(/^- \*\*(.+?)[:：]\*\*\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
+  const bad = RULE_ITEMS.filter((k) => !got[k] || got[k].length < 10 && k !== '持ち主が見たもの').map((k) => `${id}: 「${k}」がありません`);
+  if (/^(無い|なし|無し)/.test(got['守るもの'] || '')) bad.push(`${id}: 「守るもの」に「無い」とは書けません`);
+  if (!/\d{4}-\d{2}-\d{2}/.test(got['持ち主が見たもの'] || '')) bad.push(`${id}: 持ち主が、消えるものの一覧を見た日がありません`);
+  return bad;
+}
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
   console.log(HELP);
@@ -129,6 +157,18 @@ for (const plugin of pluginDirs.sort()) {
     lintSkill(join(skillsDir, skill), skill);
   }
 }
+
+const recordId = args.includes('--record-rules') ? args[args.indexOf('--record-rules') + 1] : null;
+if (recordId) {
+  const bad = ruleRecordProblems(recordId);
+  if (bad.length) { bad.forEach((b) => console.log(`誤り: ${b}`)); process.exit(1); }
+  writeFileSync(RULE_LOCK, `${JSON.stringify({ record: recordId, files: ruleHashes() }, null, 2)}\n`);
+  console.log(`記録した: ${recordId}`);
+}
+const lock = existsSync(RULE_LOCK) ? JSON.parse(readFileSync(RULE_LOCK, 'utf8')) : { files: {} };
+const nowRules = ruleHashes();
+const changedRules = [...new Set([...Object.keys(nowRules), ...Object.keys(lock.files)])].filter((f) => nowRules[f] !== lock.files[f]);
+if (changedRules.length) report(RULE_LOCK, `記録の無い、決まりの変更が ${changedRules.length} 件ある(${changedRules.slice(0, 3).join('、')}${changedRules.length > 3 ? ' …' : ''})。docs/rule-changes.md に書き、--record-rules <番号> で記録する`);
 
 errors.forEach((line) => console.log(`誤り: ${line}`));
 console.log(`スキル ${skillCount} 個を検査した。誤り ${errors.length} 件`);

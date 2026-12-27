@@ -1,0 +1,32 @@
+{
+  "record": "RC0(この仕組みを入れたときの版)",
+  "files": {
+    "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
+    "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
+    "plugins/delivery/skills/session-cost/references/roi-template.md": "83b392a0df4a2253b95e6d247cd6f08529e1f0ca8ac5d307a702c26e8b58fba4",
+    "plugins/design/skills/adr-write/references/adr-template.md": "57a8c966e47e29a90482fd9d59caa7169dbc4b8066080c2d59f4851d00ce7846",
+    "plugins/design/skills/adr-write/scripts/check_adr.py": "aa19bf30193312700b8e29e7b8a100a141ec35cde4569a12cf475546c750224f",
+    "plugins/design/skills/comparison-doc/references/template.md": "040d94930b4f528518bebbbba1b13dcff3436540944c0376c53e706789d6b88a",
+    "plugins/design/skills/comparison-doc/scripts/check_comparison.py": "cd89e8b3e8376f990335c8e9a7d533ec38681c0fb7f09f57bc3b914d0129605b",
+    "plugins/diagrams/skills/architecture-diagram/scripts/check_drawio.py": "22d157ea455a36b6ae438a35fd7b8bf2a6cd9d52c16e999a1bec98fe28385c51",
+    "plugins/review/skills/cold-read/references/request-templates.md": "ed31d0cc16f2dcb46810bab46d4d1b94a8657d77e8fc088274fa118e5f0cdb53",
+    "plugins/review/skills/cold-read/scripts/compare_size.py": "d6a3d3e4099c567920f6171f7bfa70081100790530fbd382fb30b8978b5dcbe2",
+    "plugins/review/skills/review-findings/references/record-template.md": "1af39dbfdfabe517b558d5cc001811d39adb16d569055afb5c7b5f7b8a505a4a",
+    "plugins/review/skills/understanding-gaps/references/table-template.md": "79a358374681f422b83097e19f2b75c4ab076e6f9e3b932dc8352ada8cf79a20",
+    "plugins/slides/skills/slide-deck/references/canon-rules.md": "76a5af7d4fe3c95101e7f601ffd5c797a86eea34d9f25b4300adf5ce022550fc",
+    "plugins/slides/skills/slide-deck/references/checks.md": "29b817b340ceed812322998fc6fbce17e019329abf4f7bbf70a142503586cd95",
+    "plugins/slides/skills/slide-deck/references/factcheck.md": "94847416ec904bcb45c29ef3ef188fe8b6104f96045046c27cc7e9b5aaad17bf",
+    "plugins/slides/skills/slide-deck/references/review.md": "bb22e95c3ed1d1bc0b85e35903c1f3af133561a8edfd97a35868e4c666543a33",
+    "plugins/slides/skills/slide-deck/references/rules.md": "f8ade23b522f2680d2a0b645da20913a7f119ae369ca92ccc98869dada8a2fcc",
+    "plugins/slides/skills/slide-deck/scripts/check.mjs": "57fc81aa99dd2d63269f96b0dbac09d579ffd24d5bdd048a03d5f8a1dcff8925",
+    "plugins/slides/skills/slide-deck/scripts/policies/disclosure.json": "fd5f61bafeef70664d63394b2a41f0e0a45429458738157b1e221f362c3932c5",
+    "plugins/slides/skills/slide-deck/scripts/policies/expressions.json": "ec2552b4b17bf9cb57209e539ee48de7b7cf7c1851cf8ac36d4f1f1eb1c55162",
+    "plugins/writing/skills/article-write/references/brief-template.md": "9daa490f6011be92e485ba125ad943ea14aec56d5840a1dd9d8ca03341cbd7b6",
+    "plugins/writing/skills/article-write/references/fact-check-request.md": "b968ce3eccf063ec7aa5fe11545dd56f489efc103eb9ff8b1dfb0a6523f286c6",
+    "plugins/writing/skills/article-write/references/prose-standard.md": "1579e91aa35e7ddf96798c2881aca03a7a7c9a752fcff6eb5b5092e781f3b9ad",
+    "plugins/writing/skills/article-write/references/skeletons.md": "4ec423c172bd793fd1997320d9463ec74fbdd665168be95423f5411bfd11c9f9",
+    "plugins/writing/skills/article-write/scripts/check_brief.py": "0d2138ce20162ae4d472ab6ba835cf23e7e7b946c346808474749fdc5fc7ca4a",
+    "plugins/writing/skills/article-write/scripts/check_prose.mjs": "760594b8b3e8ce4cd1924923185978a044dafe28a2f4afc62fe90132f50c039f",
+    "plugins/writing/skills/editorial-read/references/request-template.md": "0cb55a1e12c452b8e102c558bde0bc8974aa6b9196dd1ae717e2f5eb22112306"
+  }
+}

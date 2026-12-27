@@ -15,7 +15,7 @@
 //   H1 見出しの頭の番号                        H2 見出しの段を飛ばす      H3 見出しの直後に下の段の見出し
 //   D1 コードの字体の語を、表や図で、文での説明より先に使う
 // 型ごとの決まり(--type を付けたとき):
-//   手順 S1 番号つきの手順が無い   S2 冒頭に前提が無い   S3 出るはずの結果が無い   S4 見出しが問いや名詞(理由、根拠、背景)
+//   手順 S1 番号つきの手順が無い   S2 冒頭に前提が無い   S3 出るはずの結果が無い   S4 見出しが背景や経緯(理由と根拠は、実測を置く所なので通す)
 //   解説 E1 番号つきの手順がある
 //
 // 見ないもの: frontmatter、コードのブロック、引用、:::で始まる囲み、HTML のコメント。
@@ -187,7 +187,7 @@ export function check(markdown, { only = null, type = null } = {}) {
     if (!/前提|要るもの|必要なもの|用意/.test(lead)) add('S2', 1, '冒頭に、前提(読み手が先に用意するもの、前提にする知識)がありません。前提は、手順の前に書きます');
     const hasResult = bs.some((b) => b.type === 'code' && ['text', 'console', 'output', 'log', 'plaintext'].includes(b.lang));
     if (!hasResult) add('S3', 1, '出るはずの結果を示すブロック(text、console など)がありません。読み手が、うまくいったかを確かめられるようにします');
-    for (const h of heads) if (/^(なぜ|どうして)|[かの]？?$|？$|(理由|根拠|背景|経緯|について)$/.test(h.text)) add('S4', h.line, `手順の型に、解説の形の見出しがあります: ${h.text}。解説は別の文書に置いてリンクするか、見出しを動作で書きます`);
+    for (const h of heads) if (/(背景|経緯|について)$/.test(h.text)) add('S4', h.line, `手順の型に、解説の形の見出しがあります: ${h.text}。解説は別の文書に置いてリンクするか、見出しを動作で書きます`);
   }
   if (type === '解説') {
     for (const l of bs.filter((b) => b.type === 'list' && b.items[0].num !== null && b.items.length >= 3)) add('E1', l.line, '解説の型に、番号つきの手順があります。手順は別の文書に置いてリンクします');
