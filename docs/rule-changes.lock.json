@@ -1,5 +1,5 @@
 {
-  "record": "RC2",
+  "record": "RC3",
   "files": {
     "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
     "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
@@ -22,7 +22,7 @@
     "plugins/slides/skills/slide-deck/scripts/policies/disclosure.json": "fd5f61bafeef70664d63394b2a41f0e0a45429458738157b1e221f362c3932c5",
     "plugins/slides/skills/slide-deck/scripts/policies/expressions.json": "ec2552b4b17bf9cb57209e539ee48de7b7cf7c1851cf8ac36d4f1f1eb1c55162",
     "plugins/writing/skills/article-write/references/acceptance.md": "285af929a4c7ff32b00d123285c160e471af8198d818709d9fb5bb29cb14756d",
-    "plugins/writing/skills/article-write/references/brief-template.md": "80278c163bcf26294bd9e175a13a2e844b0be1b8d24d3fdc0d7d75b3e3b835ba",
+    "plugins/writing/skills/article-write/references/brief-template.md": "9230352136c8e61cd973f941068a70b4a792c9d10f3348df7fdbee79c0a79dab",
     "plugins/writing/skills/article-write/references/fact-check-request.md": "b968ce3eccf063ec7aa5fe11545dd56f489efc103eb9ff8b1dfb0a6523f286c6",
     "plugins/writing/skills/article-write/references/prose-standard.md": "57ca8479dd3d0403fd71dbd224f6b614de806ac09a3a750788d2aaa29d6d66ef",
     "plugins/writing/skills/article-write/references/skeletons.md": "3ec60590773c8c9ef0ba66766c8fb7f616fe658d83658fce404693e7d0677804",
