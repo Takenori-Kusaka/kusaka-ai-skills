@@ -1,5 +1,5 @@
 {
-  "record": "RC0(この仕組みを入れたときの版)",
+  "record": "RC2",
   "files": {
     "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
     "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
@@ -21,12 +21,14 @@
     "plugins/slides/skills/slide-deck/scripts/check.mjs": "57fc81aa99dd2d63269f96b0dbac09d579ffd24d5bdd048a03d5f8a1dcff8925",
     "plugins/slides/skills/slide-deck/scripts/policies/disclosure.json": "fd5f61bafeef70664d63394b2a41f0e0a45429458738157b1e221f362c3932c5",
     "plugins/slides/skills/slide-deck/scripts/policies/expressions.json": "ec2552b4b17bf9cb57209e539ee48de7b7cf7c1851cf8ac36d4f1f1eb1c55162",
-    "plugins/writing/skills/article-write/references/brief-template.md": "9daa490f6011be92e485ba125ad943ea14aec56d5840a1dd9d8ca03341cbd7b6",
+    "plugins/writing/skills/article-write/references/acceptance.md": "285af929a4c7ff32b00d123285c160e471af8198d818709d9fb5bb29cb14756d",
+    "plugins/writing/skills/article-write/references/brief-template.md": "80278c163bcf26294bd9e175a13a2e844b0be1b8d24d3fdc0d7d75b3e3b835ba",
     "plugins/writing/skills/article-write/references/fact-check-request.md": "b968ce3eccf063ec7aa5fe11545dd56f489efc103eb9ff8b1dfb0a6523f286c6",
-    "plugins/writing/skills/article-write/references/prose-standard.md": "1579e91aa35e7ddf96798c2881aca03a7a7c9a752fcff6eb5b5092e781f3b9ad",
-    "plugins/writing/skills/article-write/references/skeletons.md": "4ec423c172bd793fd1997320d9463ec74fbdd665168be95423f5411bfd11c9f9",
-    "plugins/writing/skills/article-write/scripts/check_brief.py": "0d2138ce20162ae4d472ab6ba835cf23e7e7b946c346808474749fdc5fc7ca4a",
-    "plugins/writing/skills/article-write/scripts/check_prose.mjs": "760594b8b3e8ce4cd1924923185978a044dafe28a2f4afc62fe90132f50c039f",
-    "plugins/writing/skills/editorial-read/references/request-template.md": "0cb55a1e12c452b8e102c558bde0bc8974aa6b9196dd1ae717e2f5eb22112306"
+    "plugins/writing/skills/article-write/references/prose-standard.md": "57ca8479dd3d0403fd71dbd224f6b614de806ac09a3a750788d2aaa29d6d66ef",
+    "plugins/writing/skills/article-write/references/skeletons.md": "3ec60590773c8c9ef0ba66766c8fb7f616fe658d83658fce404693e7d0677804",
+    "plugins/writing/skills/article-write/scripts/check_brief.py": "f2e2534a6bd2e1364f6744cbc53eab00323a1c6d4fc87b7a9b3e6ef62df9843c",
+    "plugins/writing/skills/article-write/scripts/check_prose.mjs": "0b2f04eb76746ed83cf18e83bb44fc5b097395a64eb5c4ace2c0e1ce09efedaf",
+    "plugins/writing/skills/article-write/scripts/list_dropped.mjs": "7b027dd32cb5fbff1312ed3f853fae5fd89ed4398991bca11488b0fc51409fac",
+    "plugins/writing/skills/editorial-read/references/request-template.md": "da629b6c704674f8ec60bb0569068512758b4098b20d469049a4643d5ee6a4e6"
   }
 }
