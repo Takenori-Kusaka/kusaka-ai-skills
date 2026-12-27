@@ -38,7 +38,7 @@ const TEXT_FILE = /\.(md|py|sh|mjs|js|json|txt|ya?ml|drawio|css|html|ps1)$/;
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // 決まりのファイル(基準、検査、読み手への依頼文)。変えたら、docs/rule-changes.md に記録が要る(design-policy.md「決まりを足す・変えるとき」)
-const RULE_FILE = /(?:references\/(?:[a-z-]*(?:standard|checks|rules|request|review|template|skeletons|factcheck)[a-z-]*)\.md|scripts\/(?:check[_-]?[a-z_]*|compare_size|list_dropped)\.(?:mjs|py)|scripts\/policies\/[a-z-]+\.json)$/;
+const RULE_FILE = /(?:references\/(?:[a-z-]*(?:standard|checks|rules|request|review|template|skeletons|factcheck|acceptance)[a-z-]*)\.md|scripts\/(?:check[_-]?[a-z_]*|compare_size|list_dropped)\.(?:mjs|py)|scripts\/policies\/[a-z-]+\.json)$/;
 const RULE_LOCK = join(repoRoot, 'docs', 'rule-changes.lock.json');
 const RULE_ITEMS = ['直したい欠陥', '守るもの', '守る決まり', '当てた結果', '持ち主が見たもの'];
 
