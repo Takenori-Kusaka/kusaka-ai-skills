@@ -1,7 +1,7 @@
 // 点検の記録(SL17)と、元の文書の公開(SL7)の試験。node --test <scripts>/tests/ で動く(Node の標準の機能だけ)。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFindings, checkLedger } from '../reviews.mjs';
+import { parseFindings, checkLedger, hasTitleTable } from '../reviews.mjs';
 import { compareMeta } from '../meta.mjs';
 
 const A = 'a'.repeat(64);
@@ -53,6 +53,15 @@ test('題だけの表がある出力は、題の △・× と、冒頭の 6 枚�
   const { ids, problems } = parseFindings(md, 'reader');
   assert.deepEqual(ids.map((x) => x.id), ['題2', '題3', 'S1', 'S3', 'S4', 'S5']);
   assert.deepEqual(problems, []);
+});
+
+test('題の番号は、空白・全角・太字でも読む。「なし。」は語と数えない。題だけの表が無い出力は、前と同じに読む', () => {
+  for (const no of ['題 4', '題４', '**題4**']) {
+    const md = `| ${no} | 言えない | 来週 | × |\n\n| 1 | 表紙 | なし。 | - | ○ |\n| 2 | 経過 | 特に無し | - | ○ |\n| 3 | 表 | なし（前の枚で説明） | - | ○ |\n| 5 | 手順 | 行送り | - | ○ |`;
+    assert.deepEqual(parseFindings(md, 'reader').ids.map((x) => x.id), ['題4', 'S5'], no);
+  }
+  assert.equal(hasTitleTable(READER), false);
+  assert.deepEqual(parseFindings(`${READER}\n| 5 | 手順 | 行送り | - | ○ |`, 'reader').ids.map((x) => x.id), ['S1', 'S3', 'S4']);
 });
 
 test('照合の出力から、番号のある行を全部読む。表が 2 つあっても読む', () => {
