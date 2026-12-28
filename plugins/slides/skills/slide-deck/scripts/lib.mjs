@@ -275,20 +275,22 @@ export function textSetting(tokens = loadTokens(), over = {}) {
   return set.lineMultiple || set.itemGap || set.sentenceMin ? set : null;
 }
 
-// A remark under a figure or a table, not body text: ※, *, 注:, 注1), (注), 出典:, 参考文献:, Source:
-const NOTE_LIKE = /^[(（]?\s*(※|\*|注\s*\d*\s*[:：.)）]|注\s*\d+\s|注記\s*[:：]|出典\s*[:：]|参考(文献)?\s*[:：]|Source\s*:)/;
+// A remark under a figure or a table, not body text: ※, *, 注:, 注1), (注), 出典:, 参考文献 , Source: (the word, then a colon, a bracket or a space)
+const NOTE_LIKE = /^[(（]?\s*(※|\*|(注\s*[0-9０-９]*|注記|出典|参考(文献)?|Source)([:：.)）\s]))/;
 const wideLen = (t) => [...String(t).replace(/\s/g, '')].reduce((n, c) => n + (c.codePointAt(0) < 0x2000 ? 0.5 : 1), 0);
 
 /**
  * Fill the values of textSetting() into one text (a string or runs). Returns [text, options]. A larger value given by
  * the caller stays. Short labels are left alone, except that several lines in one box get the same line pitch.
- * keepSize: only the line pitch and the space between items (tables, descriptions in a flow, text outside the content slides).
+ * keepSize: only the line pitch and the space between items (tables, boxes of a figure, text outside the content slides).
+ * keepGap: no space between items either (a step of a flow: its name and its description are not two items).
  */
-export function setSentences(text, o, set, { base = 14, keepSize = false } = {}) {
+export function setSentences(text, o, set, { base = 14, keepSize = false, keepGap = false } = {}) {
   if (!set) return [text, o];
   const opt = { ...o };
   let runs = (Array.isArray(text) ? text : [text]).map((r) => (r && typeof r === 'object' ? { ...r, options: { ...(r.options || {}) } } : { text: String(r ?? ''), options: {} }));
   const size = opt.fontSize || base;
+  runs.forEach((r) => { if (typeof r.text === 'string') r.text = r.text.replace(/\r\n?/g, '\n'); });
   const last = runs[runs.length - 1];
   if (last && typeof last.text === 'string') last.text = last.text.replace(/\n+$/, ''); // no empty line at the foot
   const breaks = runs.some((r) => typeof r.text === 'string' && r.text.includes('\n'));
@@ -327,13 +329,14 @@ export function setSentences(text, o, set, { base = 14, keepSize = false } = {})
   }
   if (set.sentenceMin && !keepSize) {
     // Items that were one size stay one size: a short item next to a long one is raised with it.
-    const raised = new Set(list.filter((x) => x.sentence && !x.note).map((x) => x.size));
-    list.filter((x) => !x.note && raised.has(x.size)).forEach((x) => x.p.forEach((r) => { if ((r.options.fontSize || size) < set.sentenceMin) r.options.fontSize = set.sentenceMin; }));
+    const look = (x) => `${x.size}|${!!x.head}`; // a heading of the same size is not one of the items
+    const raised = new Set(list.filter((x) => x.sentence && !x.note).map(look));
+    list.filter((x) => !x.note && raised.has(look(x))).forEach((x) => x.p.forEach((r) => { if ((r.options.fontSize || size) < set.sentenceMin) r.options.fontSize = set.sentenceMin; }));
   }
-  if (set.itemGap) {
+  if (set.itemGap && !keepGap) {
     list.forEach((x, i) => {
       const next = list[i + 1];
-      if (!next || x.size !== next.size || x.head !== next.head) return; // a heading and its text are not two items
+      if (!next || x.size !== next.size || !!x.head !== !!next.head) return; // a heading and its text are not two items
       const after = Math.ceil((x.p[0].options.fontSize || size) * set.itemGap);
       x.p.forEach((r) => { r.options.paraSpaceAfter = Math.max(r.options.paraSpaceAfter || 0, opt.paraSpaceAfter || 0, after); });
     });
@@ -497,9 +500,9 @@ export function makeLib(config = {}, opt = {}) {
       // Left as given: placeholders, the lines around the body (kicker, refs, crumb: by role), and what a helper marks
       // keepType (code, credit, signature, URL, licence, disclosure). The smallest size is for the body of content
       // slides only (brand/08 3.3); the cover, dividers, the last page and keepSize texts get the line pitch.
-      const { keepType, keepSize, ...rest } = o || {};
+      const { keepType, keepSize, keepGap, ...rest } = o || {};
       if (keepType || rest.placeholder || ['tag', 'refs', 'crumb', 'kicker'].includes(role)) return addText(text, rest);
-      return addText(...setSentences(text, rest, setting, { keepSize: keepSize || role !== 'body' || !['content', 'raw'].includes(kind) }));
+      return addText(...setSentences(text, rest, setting, { keepGap, keepSize: keepSize || role !== 'body' || !['content', 'raw'].includes(kind) }));
     };
     const addTable = s.addTable.bind(s);
     s.addTable = (rows, o) => { rec.tables.push(rows.map((r) => r.map((c) => flatten(c && typeof c === 'object' && !Array.isArray(c) ? c.text : c)))); return addTable(setting ? rows.map((r) => r.map(setCell)) : rows, o); };
@@ -816,7 +819,7 @@ export function makeLib(config = {}, opt = {}) {
     delete rest.kind; delete rest.lineColor;
     // transparency belongs to the fill; left at the top level it would make the text transparent too
     const size = o.kind === 'human' ? Math.max(o.fontSize || 16, HUMAN_MIN_PT) : o.fontSize || 14; // paper text on human.500: bold 18pt+
-    s.addText(text, Object.assign({ lang: 'ja-JP', shape: SH.ROUNDED_RECTANGLE, rectRadius: 0.08, line: { color: lineColor, width: 1 }, color: o.color || K[bk.color], bold: o.kind === 'human' || o.bold === undefined ? true : o.bold, align: o.align || 'center', valign: 'middle', margin: BOX_INSET }, rest, { fontSize: size, transparency: undefined, fill: { color: fill, transparency: o.transparency || 0 } },
+    s.addText(text, Object.assign({ lang: 'ja-JP', shape: SH.ROUNDED_RECTANGLE, rectRadius: 0.08, line: { color: lineColor, width: 1 }, color: o.color || K[bk.color], bold: o.kind === 'human' || o.bold === undefined ? true : o.bold, align: o.align || 'center', valign: 'middle', margin: BOX_INSET }, rest, { keepSize: true, fontSize: size, transparency: undefined, fill: { color: fill, transparency: o.transparency || 0 } },
       // keep the text clear of the person mark: a right inset as wide as the mark (margins in pt: left, right, bottom, top)
       bk.person ? { margin: ((m) => [m, m + 22, m, m])(typeof o.margin === 'number' ? o.margin : BOX_INSET) } : {}));
     if (bk.person) L.person(s, o.x + o.w - 0.3, o.y + o.h - 0.3, 0.2, bk.fill === 'human' ? P.paper : P.humanMark); // the mark sits on top of the face
@@ -846,7 +849,7 @@ export function makeLib(config = {}, opt = {}) {
       const tr = [{ text: st.t, options: { bold: true, fontSize: onHuman ? Math.max(o.tSize || 15, HUMAN_MIN_PT) : o.tSize || 15, color: tc, breakLine: !!st.d } }];
       if (st.d) tr.push({ text: st.d, options: { fontSize: onHuman ? Math.max(o.dSize || 12, HUMAN_MIN_PT) : o.dSize || 12, bold: onHuman, color: tc } });
       if (bk.person) L.person(s, x + bw - 0.27, o.y + o.h - 0.27, 0.19, bk.fill === 'human' ? P.paper : P.humanMark);
-      L.T(s, tr, { keepSize: true, x: x + 0.08, y: o.y + 0.08, w: bw - 0.16 - (bk.person ? 0.22 : 0), h: o.h - 0.16, align: o.align || 'center', valign: o.valign || 'middle', margin: 0, paraSpaceAfter: 4 });
+      L.T(s, tr, { keepSize: true, keepGap: true, x: x + 0.08, y: o.y + 0.08, w: bw - 0.16 - (bk.person ? 0.22 : 0), h: o.h - 0.16, align: o.align || 'center', valign: o.valign || 'middle', margin: 0, paraSpaceAfter: 4 });
       if (i < n - 1) L.arrow(s, x + bw + 0.05, o.y + o.h / 2, gap - 0.1, 'r', o.arrowColor);
     });
   };
@@ -908,12 +911,13 @@ export function makeLib(config = {}, opt = {}) {
   // Only calls made by the Part file are recorded; calls a helper makes to another helper are not.
   const plain = (v) => (v == null ? '' : typeof v === 'string' ? v : Array.isArray(v) ? v.map(plain).join('') : typeof v === 'object' ? plain(v.text) : String(v));
   const longest = (v) => Math.max(0, ...(Array.isArray(v) && v.every((i) => typeof i === 'string' || Array.isArray(i)) ? v.map(plain) : plain(v).split('\n')).map((t) => [...t.replace(/\s+/g, '')].length));
-  const setAt = (size, chars) => (setting && setting.sentenceMin && chars >= setting.sentenceChars ? Math.max(size, setting.sentenceMin) : size); // the size it is really set in
+  const widest = (v) => Math.max(0, ...(Array.isArray(v) && v.every((i) => typeof i === 'string' || Array.isArray(i)) ? v.map(plain) : [plain(v)]).map(wideLen));
+  const setAt = (size, text) => (setting && setting.sentenceMin && widest(text) >= setting.sentenceChars ? Math.max(size, setting.sentenceMin) : size); // the size it is really set in
   const MEASURE = {
-    T: (text, o = {}) => ({ w: o.w, size: o.keepType || o.keepSize || NOTE_LIKE.test(plain(text).trim()) ? o.fontSize || FS.body || 14 : setAt(o.fontSize || FS.body || 14, longest(text)), chars: longest(text) }),
-    note: (kind, text, o = {}) => ({ w: (o.w || 0) - 0.4, size: setAt(o.size || FS.note || 13, longest(text)), chars: longest(text) }),
-    bullets: (items, o = {}) => ({ w: o.w, size: setAt(o.fontSize || 14, longest(items)), n: items.length, chars: longest(items) }),
-    card: (o = {}) => ({ w: (o.w || 0) - 0.4, size: setAt(o.bodySize || 14, longest(o.body)), chars: longest(o.body) }),
+    T: (text, o = {}) => ({ w: o.w, size: o.keepType || o.keepSize || NOTE_LIKE.test(plain(text).trim()) ? o.fontSize || FS.body || 14 : setAt(o.fontSize || FS.body || 14, text), chars: longest(text) }),
+    note: (kind, text, o = {}) => ({ w: (o.w || 0) - 0.4, size: setAt(o.size || FS.note || 13, text), chars: longest(text) }),
+    bullets: (items, o = {}) => ({ w: o.w, size: setAt(o.fontSize || 14, items), n: items.length, chars: longest(items) }),
+    card: (o = {}) => ({ w: (o.w || 0) - 0.4, size: setAt(o.bodySize || 14, o.body), chars: longest(o.body) }),
     flow: (steps) => ({ n: steps.length }),
   };
   let depth = 0;

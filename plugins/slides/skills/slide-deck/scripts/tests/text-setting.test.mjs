@@ -40,7 +40,7 @@ test('短いラベル、表の中(keepSize)、注は、大きさを変えない'
   assert.deepEqual(setSentences('短いラベル', { fontSize: 11 }, SET), ['短いラベル', { fontSize: 11 }]);
   assert.equal(setSentences(LONG, { fontSize: 12 }, SET, { keepSize: true })[0][0].options.fontSize, undefined);
   assert.equal(setSentences(`※ ${LONG}`, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined);
-  for (const head of ['注: ', '(注)', '注1 ', '注2)', '参考文献: ', '出典: ']) assert.equal(setSentences(head + LONG, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined, head);
+  for (const head of ['注: ', '(注)', '注1 ', '注2)', '参考文献: ', '出典: ', '出典 ', '参考　', '注 ', '注１：']) assert.equal(setSentences(head + LONG, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined, head);
   assert.equal(setSentences(`出典の章を読むと、${LONG}`, { fontSize: 12 }, SET)[0][0].options.fontSize, 14);
   assert.equal(setSentences(`注意したいのは、${LONG}`, { fontSize: 12 }, SET)[0][0].options.fontSize, 14);
 });
@@ -78,6 +78,12 @@ test('同じ大きさで並ぶ項目は、短いものも一緒に上げて、�
   const [runs] = setSentences(items, { fontSize: 12 }, SET);
   assert.deepEqual(runs.map((r) => r.options.fontSize), [14, 14, 14, 14]);
   assert.deepEqual(runs.map((r) => r.options.paraSpaceAfter), [14, 14, undefined, undefined]);
+});
+
+test('同じ大きさの見出しは、文と一緒に上げない。\\r\\n は \\n と同じに扱う', () => {
+  const [runs] = setSentences([{ text: '要点', options: { bold: true, fontSize: 12, breakLine: true } }, { text: LONG, options: {} }], { fontSize: 12 }, SET);
+  assert.deepEqual(runs.map((r) => r.options.fontSize), [12, 14]);
+  assert.ok(setSentences(`${LONG}\r\n続き`, { fontSize: 14 }, SET)[0].every((r) => !r.text.includes('\r')));
 });
 
 test('枠に指定した、項目の間の大きい値は残る', () => {

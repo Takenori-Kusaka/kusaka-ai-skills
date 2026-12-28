@@ -112,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>   
 - どの `.mjs` も `--help` を持つ
 - 原稿を直したら `run.mjs` を流す。`build`・`meta`・`check` を手で並べると、`meta` の書き直しを忘れて SL7 が鳴る。`--qa` は PowerPoint を開くので、ほかに PowerPoint を使う道具を動かしていないときだけ付ける
 - 原稿(Part のコード、`deck.json`、題材の `.md`)の文を機械で置き換えるときは、`replace.mjs` を使う。`edits.json` に `[{ "old": "前の文", "new": "後の文" }]` を UTF-8 で書く。各 `old` がちょうど 1 回出ること、置き換えた後に `.mjs` が `node --check`、`.json` が `JSON.parse` を通ることを確かめてから書き、満たさなければ何も書かない。読み書きは UTF-8 に固定し、改行と BOM を保つ。自作の置き換え(エスケープの `\n` が本物の改行になる、端末の文字コードで書き込む)は、原稿を壊す
-- 道具の試験は `node --test <scripts>/tests/` で動く。組み立てた .pptx を読む 4 件は、pptxgenjs とトークンの写しのあるフォルダを `SLIDES_ROOT` に渡したときだけ動く
+- 道具の試験は `node --test <scripts>/tests/` で動く。組み立てた .pptx を読む 5 件は、pptxgenjs とトークンの写しのあるフォルダを `SLIDES_ROOT` に渡したときだけ動く
 - `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない
 - `.ps1` には、Windows の形の絶対パスが要る。WSL の中の場所(`\\wsl.localhost\…`)にある pptx は、PowerPoint が開けない。Windows のドライブに置いて実行する
 - pptx を PowerPoint で開いたまま `build.mjs`(`run.mjs`)を実行すると、書けないファイルの名前と「閉じてから、もう一度実行」を出して止まる。PDF を開いたまま `export.ps1` を実行したときも同じ

@@ -31,20 +31,22 @@ test('本文と注記だけが 14pt に上がり、面のまわりの小さい�
     L.section(`Part 1 肩書き ${LONG}`);
     const s = L.content('題', { lead: `リード ${LONG}`, tag: '第 3 章', refs: { src: `根拠 ${LONG}` } });
     L.T(s, `本文 ${LONG}`, { ...box, fontSize: 12 });
-    L.note(s, 'key', `注記 ${LONG}`, box);
+    L.note(s, 'key', `要点 ${LONG}`, box);
     L.code(s, `code ${LONG}`, box);
     L.flow(s, [{ t: '工程', d: `流れ ${LONG}` }, { t: '次', d: '短い' }], { ...box });
+    L.box(s, `箱 ${LONG}`, { ...box, fontSize: 12 });
     L.stat(s, { ...box, value: '42', label: `数字 ${LONG}` });
     L.table(s, [['見出し'], [`表 ${LONG}`]], { ...box, colW: [6] });
   });
   const got = (k) => { const p = find(ps, `${k} ${LONG}`); return [p.sizes, p.pitch]; };
   assert.deepEqual(got('本文'), [[14], 1.25]);
-  assert.deepEqual(got('注記'), [[14], 1.25]);
+  assert.deepEqual(got('要点'), [[14], 1.25]);
   assert.deepEqual(got('肩書き'), [[11], null]);
   assert.deepEqual(got('根拠'), [[10.5], 0.95]);
   assert.deepEqual(got('code'), [[11], null]);
   assert.deepEqual(got('リード'), [[16], 1.25]);
   assert.deepEqual(got('流れ'), [[12], 1.25]);
+  assert.deepEqual(got('箱'), [[12], 1.25]);
   assert.deepEqual(got('数字'), [[13], 1.25]);
   assert.deepEqual(got('表'), [[12], 1.25]);
 });
@@ -55,6 +57,11 @@ test('最終ページの署名・URL・名乗り・ライセンスは、指定�
   assert.deepEqual(find(ps, 'https://example.com').sizes, [12]);
   assert.deepEqual(find(ps, 'Library Desk').sizes, [24]);
   assert.deepEqual(find(ps, '条件').sizes, [10.5]);
+});
+
+test('人の工程の名前と説明の間は、項目の間にしない', { skip: !ready }, async () => {
+  const ps = await paragraphs({}, (L) => L.flow(L.content('題'), [{ t: '人が決める', d: LONG, kind: 'human' }, { t: '次' }], box));
+  assert.equal(find(ps, '人が決める').after, 4);
 });
 
 test('箇条の中の改行は、箇条を増やさない。項目の間があく', { skip: !ready }, async () => {
