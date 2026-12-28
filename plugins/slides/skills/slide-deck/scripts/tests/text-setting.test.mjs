@@ -17,6 +17,15 @@ test('deck.json の text で値を変えられ、null で切れる。知らな�
   assert.equal(textSetting(TOKENS, { lineMultiple: null }).lineMultiple, null);
   assert.equal(textSetting(TOKENS, { sentenceMin: 18 }).sentenceMin, 18);
   assert.throws(() => textSetting(TOKENS, { line: 1.2 }), /使えないキー/);
+  assert.throws(() => textSetting(TOKENS, { itemGap: 'x' }), /数か null/);
+  assert.throws(() => textSetting(TOKENS, { sentenceChars: null }), /0 より大きい数/);
+});
+
+test('3 つとも null なら、文に触らない(前の版と同じに組む)', () => {
+  const off = textSetting(TOKENS, { lineMultiple: null, itemGap: null, sentenceMin: null });
+  assert.equal(off, null);
+  const o = { bullet: true, fontSize: 11 };
+  assert.deepEqual(setSentences(`${LONG}\n${LONG}`, o, off), [`${LONG}\n${LONG}`, o]);
 });
 
 test('文は 14pt 以上、行間の倍数 1.25。書き手の大きい値は残す', () => {
@@ -27,11 +36,12 @@ test('文は 14pt 以上、行間の倍数 1.25。書き手の大きい値は残
   assert.equal(setSentences(LONG, { fontSize: 18 }, SET)[0][0].options.fontSize, undefined);
 });
 
-test('短いラベル、表の中、「※」の注は、大きさを変えない', () => {
+test('短いラベル、表の中(keepSize)、注は、大きさを変えない', () => {
   assert.deepEqual(setSentences('短いラベル', { fontSize: 11 }, SET), ['短いラベル', { fontSize: 11 }]);
-  assert.equal(setSentences(LONG, { fontSize: 12 }, SET, { inTable: true })[0][0].options.fontSize, undefined);
+  assert.equal(setSentences(LONG, { fontSize: 12 }, SET, { keepSize: true })[0][0].options.fontSize, undefined);
   assert.equal(setSentences(`※ ${LONG}`, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined);
-  assert.equal(setSentences(`注: ${LONG}`, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined);
+  for (const head of ['注: ', '(注)', '注1 ', '注2)', '参考文献: ', '出典: ']) assert.equal(setSentences(head + LONG, { fontSize: 10.5 }, SET)[0][0].options.fontSize, undefined, head);
+  assert.equal(setSentences(`出典の章を読むと、${LONG}`, { fontSize: 12 }, SET)[0][0].options.fontSize, 14);
   assert.equal(setSentences(`注意したいのは、${LONG}`, { fontSize: 12 }, SET)[0][0].options.fontSize, 14);
 });
 
@@ -57,4 +67,28 @@ test('渡した値を書き換えない', () => {
   const before = JSON.stringify(items);
   setSentences(items, { fontSize: 12 }, SET);
   assert.equal(JSON.stringify(items), before);
+});
+
+test('同じ大きさで並ぶ項目は、短いものも一緒に上げて、間をあける。[太字, 続き] の項目も同じに扱う', () => {
+  const items = [
+    { text: LONG, options: { bullet: true, breakLine: true } },
+    { text: '短い', options: { bullet: true, breakLine: true } },
+    { text: '頭', options: { bullet: true, bold: true } }, { text: LONG, options: {} },
+  ];
+  const [runs] = setSentences(items, { fontSize: 12 }, SET);
+  assert.deepEqual(runs.map((r) => r.options.fontSize), [14, 14, 14, 14]);
+  assert.deepEqual(runs.map((r) => r.options.paraSpaceAfter), [14, 14, undefined, undefined]);
+});
+
+test('枠に指定した、項目の間の大きい値は残る', () => {
+  const [runs] = setSentences([{ text: LONG, options: { breakLine: true } }, { text: LONG, options: {} }], { fontSize: 14, paraSpaceAfter: 24 }, SET);
+  assert.equal(runs[0].options.paraSpaceAfter, 24);
+});
+
+test('箇条の中の改行は同じ項目に、枠ごとの箇条の改行は次の項目にする。末尾の改行は落とす', () => {
+  const [one] = setSentences([{ text: `${LONG}\n続き`, options: { bullet: true } }], { fontSize: 14 }, SET);
+  assert.deepEqual(one.map((r) => [!!r.options.bullet, !!r.options.softBreakBefore]), [[true, false], [false, true]]);
+  const [many] = setSentences(`${LONG}\n${LONG}`, { fontSize: 14, bullet: true }, SET);
+  assert.deepEqual(many.map((r) => [r.options.bullet, !!r.options.breakLine, r.options.paraSpaceAfter]), [[true, true, 14], [true, false, undefined]]);
+  assert.equal(setSentences(`${LONG}\n`, { fontSize: 14 }, SET)[0].length, 1);
 });
