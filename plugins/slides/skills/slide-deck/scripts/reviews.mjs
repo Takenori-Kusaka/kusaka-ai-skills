@@ -36,6 +36,8 @@ function cells(line) {
 /**
  * The findings a reviewer wrote, read from the tables of the output.
  *   reader:    a row whose first cell is a slide number, when the row says 言えない or its verdict cell holds △ or × → id "S<number>"
+ *              a row 題<number> (the titles read before the pictures) with △, × or 言えない → id "題<number>". An output that has
+ *              such rows also gives the unclear words of the first six slides, whatever their verdict → id "S<number>"
  *   factcheck: every row whose first cell is an item number ("3", "A3") → id as written
  * Returns { ids: [{ id, summary }], problems: [..] }. A repeated id is a problem: the record could not tell the two apart.
  */
@@ -44,15 +46,18 @@ export function parseFindings(markdown, kind) {
   const problems = [];
   if (kind === 'design') return { ids, problems };
   const seen = new Set();
-  for (const line of String(markdown || '').replace(/\r\n/g, '\n').split('\n')) {
+  const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n');
+  const titles = lines.some((l) => /^\|\s*題\d+\s*\|/.test(l.trim())); // written in the form with the title table
+  for (const line of lines) {
     const c = cells(line);
     if (!c || c.length < 2 || c.every((x) => /^:?-+:?$/.test(x))) continue;
     let id = null;
     if (kind === 'reader') {
-      if (!/^\d+$/.test(c[0])) continue;
+      if (!/^題?\d+$/.test(c[0])) continue;
       const verdict = c.at(-1);
-      if (!(/[△×✕]/.test(verdict) || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
-      id = `S${c[0]}`;
+      const words = titles && /^[1-6]$/.test(c[0]) && c.length > 3 && !/^(なし|無し|無い|特になし|[-—―ー]*)$/.test(c[2]);
+      if (!(/[△×✕]/.test(verdict) || words || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
+      id = c[0].startsWith('題') ? c[0] : `S${c[0]}`;
     } else {
       if (!/^[A-Za-z]{0,3}\d+$/.test(c[0])) continue;
       id = c[0];

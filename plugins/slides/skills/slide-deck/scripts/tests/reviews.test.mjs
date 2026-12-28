@@ -46,6 +46,15 @@ test('読者役の出力から、△・×・「言えない」の行だけを指
   assert.deepEqual(parseFindings(READER, 'reader').ids.map((x) => x.id), ['S1', 'S3', 'S4']);
 });
 
+test('題だけの表がある出力は、題の △・× と、冒頭の 6 枚の分からない語も、判定によらず読む', () => {
+  const md = ['| 番号 | 何の話か | 何を指すか分からない言い方 | 判定 |', '| --- | --- | --- | --- |',
+    '| 題1 | 返却の話 | なし | ○ |', '| 題2 | 言えない | 来週 | × |', '| 題3 | 決まりの話 | 11 の決まり | △ |', '',
+    READER, '| 5 | 手順である | 行送り | なし | ○ |', '| 7 | 結果である | 略語 | なし | ○ |'].join('\n');
+  const { ids, problems } = parseFindings(md, 'reader');
+  assert.deepEqual(ids.map((x) => x.id), ['題2', '題3', 'S1', 'S3', 'S4', 'S5']);
+  assert.deepEqual(problems, []);
+});
+
 test('照合の出力から、番号のある行を全部読む。表が 2 つあっても読む', () => {
   assert.deepEqual(parseFindings(FACT, 'factcheck').ids.map((x) => x.id), ['1', '2', 'A1']);
 });
