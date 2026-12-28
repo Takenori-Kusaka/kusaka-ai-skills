@@ -22,7 +22,7 @@
 見た目の定義(色、書体、版面、密度)の正本は kusaka-brand である。このスキルは、値を持たない。道具は、利用する側のリポジトリにある写しから読む。
 
 - 読むファイル: `brand/dist/tokens.flat.json`。環境変数 `SLIDES_TOKENS` で、ルートからの相対のパスを変えられる
-- 読むトークン: `slide.color.*`、`slide.fontSize.*`、`slide.density.*`、`color.*`。`slide.*` を含まない版の写しでは、組み立てが止まる
+- 読むトークン: `slide.color.*`、`slide.fontSize.*`、`slide.density.*`、`slide.text.*`、`color.*`。`slide.*` を含まない版の写しでは、組み立てが止まる。`slide.text.*` だけが無い版(0.2.0 以前)では、文の組み(行間、項目の間、文の大きさの下限)を入れずに、前と同じに組む
 - 版面・型・部品・密度の規則の文書は、kusaka-brand の `brand/08-slides.md` と `brand/09-calm.md` である。写しには含まれないので、kusaka-brand で読む
 - 写しの版は、利用する側の `brand/manifest.json` で確かめる。写しを、利用する側で直さない
 
@@ -62,6 +62,7 @@
 | `coverFigure` | 表紙と最終ページの図。`{ "steps": [{ "t": "名前", "kind": "human" か "machine" } を 4 つ], "gates": 0〜3 }`。無ければ図を描かない |
 | `reader` | SL12〜SL14 の閾値の上書き。`{ "faceMin", "proseMin", "notesExplain", "knownTerms": [説明の要らない略語] }` |
 | `density` | SL15・SL16 の上限の上書き(`slide.density.*` のキーの名前で) |
+| `text` | 文の組みの上書き(`slide.text.*` のキーの名前で。`null` にすると、その値を入れない)。会議室で映す資料は `{ "sentenceMin": 18 }`。写しを新しくする前に作った原稿を、見た目を変えずに組み直すなら `{ "lineMultiple": null, "itemGap": null, "sentenceMin": null }` |
 | `canonTerms` | 正本の語のうち、煽りの語の型に当たるもの(`["絶対に省かない"]`)。面の文の、この句の中の当たりは SL2 で指摘せず、件数を出す。句で書き、語だけを書かない |
 | `accept` | SL16 の「同じ型が続く」を、Part と理由つきで承知する(`references/checks.md`) |
 

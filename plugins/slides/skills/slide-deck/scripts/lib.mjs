@@ -198,6 +198,8 @@ export function noteKind(kind) {
   return k;
 }
 
+const BOX_INSET = 4; // pt (0.06in): pptxgenjs reads margin in points, so 0.06 put the text on the frame
+
 /** Box kinds for diagrams: fill / line / text colour by meaning. */
 const BOX_KINDS = {
   machine: { fill: 'machine', color: 'paper' },
@@ -252,6 +254,72 @@ export function textWidth(text, pt) {
 }
 /** Lines a text takes in a box w inches wide (at least 1). */
 export const textLines = (text, pt, w) => Math.max(1, Math.ceil(textWidth(text, pt) / w - 0.02));
+
+/**
+ * How sentences are set: line pitch, space between items, smallest size (brand/08-slides.md 3.3, tokens slide.text.*).
+ * deck.json "text" overrides a value; null switches it off (a deck written before these values may no longer fit its boxes).
+ * A copy of the tokens without slide.text.* returns null: the deck is then set as before.
+ */
+export function textSetting(tokens = loadTokens(), over = {}) {
+  const keys = ['sentenceChars', 'lineMultiple', 'itemGap', 'sentenceMin'];
+  const unknown = Object.keys(over || {}).filter((k) => k !== '//' && !keys.includes(k));
+  if (unknown.length) throw new Error(`deck.json の text に、使えないキーがあります: ${unknown.join(', ')}(使えるのは ${keys.join(', ')})`);
+  if (typeof tokens['slide.text.lineMultiple'] !== 'number') return null;
+  return Object.fromEntries(keys.map((k) => [k, over && over[k] !== undefined ? over[k] : tokenNumber(`slide.text.${k}`, tokens)]));
+}
+
+const NOTE_LIKE = /^(※|\*|注\s*\d*\s*[:：.)）]|注記[:：]|出典|参考[:：]|Source)/; // a remark under a figure or a table, not body text
+const wideLen = (t) => [...String(t).replace(/\s/g, '')].reduce((n, c) => n + (c.codePointAt(0) < 0x2000 ? 0.5 : 1), 0);
+
+/**
+ * Fill the values of textSetting() into one text (a string or runs). Returns [text, options]. A larger value given by
+ * the caller stays. Short labels are left alone, except that several lines in one box get the same line pitch.
+ */
+export function setSentences(text, o, set, { base = 14, inTable = false } = {}) {
+  if (!set) return [text, o];
+  const opt = { ...o };
+  let runs = (Array.isArray(text) ? text : [text]).map((r) => (r && typeof r === 'object' ? { ...r, options: { ...(r.options || {}) } } : { text: String(r ?? ''), options: {} }));
+  const size = opt.fontSize || base;
+  const breaks = runs.some((r) => typeof r.text === 'string' && r.text.includes('\n'));
+  // A line break inside a text stays in the same paragraph (<a:br/>): only breakLine starts a new item, so no item gap is put into a sentence.
+  if (breaks) {
+    runs = runs.flatMap((r) => (typeof r.text !== 'string' || !r.text.includes('\n') ? [r] : r.text.split('\n').map((t, i, all) => {
+      const options = { ...r.options };
+      if (i) options.softBreakBefore = true;
+      if (i < all.length - 1) delete options.breakLine;
+      return { ...r, text: t || ' ', options };
+    })));
+  }
+  const paras = [[]];
+  runs.forEach((r) => {
+    if (r.options.bullet && !r.options.softBreakBefore && paras[paras.length - 1].length) paras.push([]); // a bullet run starts a paragraph
+    paras[paras.length - 1].push(r);
+    if (r.options.breakLine) paras.push([]);
+  });
+  const list = paras.filter((p) => p.length).map((p) => {
+    const t = p.map((r) => (typeof r.text === 'string' ? r.text : '')).join('');
+    return { p, sentence: wideLen(t) >= set.sentenceChars, note: NOTE_LIKE.test(t.trim()) };
+  });
+  const wide = (m) => Math.max(m || 0, set.lineMultiple);
+  if (!list.some((x) => x.sentence)) {
+    if (!set.lineMultiple || opt.lineSpacing || (list.length < 2 && !breaks)) return [text, o];
+    return [breaks ? runs : text, { ...opt, lineSpacingMultiple: wide(opt.lineSpacingMultiple) }];
+  }
+  if (set.sentenceMin && !inTable) list.filter((x) => x.sentence && !x.note).forEach((x) => x.p.forEach((r) => { if ((r.options.fontSize || size) < set.sentenceMin) r.options.fontSize = set.sentenceMin; }));
+  if (set.lineMultiple && !opt.lineSpacing) {
+    opt.lineSpacingMultiple = wide(opt.lineSpacingMultiple);
+    runs.forEach((r) => { if (r.options.lineSpacingMultiple) r.options.lineSpacingMultiple = wide(r.options.lineSpacingMultiple); });
+  }
+  if (set.itemGap) {
+    const looks = (x) => `${x.p[0].options.fontSize || size}|${!!(x.p[0].options.bold ?? opt.bold)}`;
+    list.forEach((x, i) => {
+      if (i + 1 >= list.length || looks(x) !== looks(list[i + 1])) return; // a heading and its text are not two items
+      const after = Math.ceil((x.p[0].options.fontSize || size) * set.itemGap);
+      x.p.forEach((r) => { r.options.paraSpaceAfter = Math.max(r.options.paraSpaceAfter || 0, after); });
+    });
+  }
+  return [runs, opt];
+}
 
 function flatten(text) {
   if (text == null) return '';
@@ -316,6 +384,7 @@ export function makeLib(config = {}, opt = {}) {
   const LAYOUT = layoutFrom(tokens);
   const fonts = Object.assign(defaultFonts(tokens), config.fonts || {});
   const theme = brandTheme(fonts, tokens);
+  const setting = textSetting(tokens, config.text);
   const useIcons = opt.icons !== false;
 
   const pptxgen = require('pptxgenjs');
@@ -366,7 +435,7 @@ export function makeLib(config = {}, opt = {}) {
     objects: [
       { placeholder: { options: { name: 'title', type: 'title', x: 0.9, y: 3.0, w: 6.4, h: 1.3, fontSize: FS.dividerTitle, bold: true, color: P.title, valign: 'top', align: 'left', margin: 0 }, text: '' } },
     ],
-    slideNumber: { x: 11.9, y: 7.0, w: 0.8, h: 0.4, fontSize: FS.chrome, color: P.chrome, align: 'right' },
+    slideNumber: { x: 11.9, y: LAYOUT.footerY, w: 0.8, h: 0.3, margin: 0, valign: 'middle', fontSize: FS.chrome, color: P.chrome, align: 'right' },
   });
   pres.defineSlideMaster({
     title: 'CONTENT', background: { color: P.ground },
@@ -376,7 +445,7 @@ export function makeLib(config = {}, opt = {}) {
       { text: { text: footer, options: { x: X, y: LAYOUT.footerY, w: 8.2, h: 0.3, fontSize: FS.chrome, color: P.chrome, margin: 0 } } },
       ...(signature ? [{ text: { text: signature, options: { x: 8.9, y: LAYOUT.footerY, w: 2.9, h: 0.3, fontSize: FS.chrome, fontFace: MONO, color: P.chrome, align: 'right', margin: 0 } } }] : []),
     ],
-    slideNumber: { x: 11.9, y: 7.0, w: 0.8, h: 0.4, fontSize: FS.chrome, color: P.chrome, align: 'right' },
+    slideNumber: { x: 11.9, y: LAYOUT.footerY, w: 0.8, h: 0.3, margin: 0, valign: 'middle', fontSize: FS.chrome, color: P.chrome, align: 'right' },
   });
   pres.defineSlideMaster({ title: 'CLOSING', background: { color: P.ground }, objects: [] });
 
@@ -391,6 +460,12 @@ export function makeLib(config = {}, opt = {}) {
   L.canon = Object.freeze({ ...(opt.canon || {}) });
   L.fill = (text) => fillCanon(text, L.canon, opt.canonMissing);
 
+  const setCell = (c) => {
+    const cell = c && typeof c === 'object' && !Array.isArray(c) ? c : { text: c, options: {} };
+    const [text, options] = setSentences(cell.text, cell.options || {}, setting, { base: FS.table, inTable: true });
+    return { ...cell, text: Array.isArray(text) && text.length === 1 && !Array.isArray(cell.text) ? text[0].text : text, options };
+  };
+
   // Every slide records its text so that text.mjs and check.mjs can read the deck without PowerPoint.
   const rawAddSlide = pres.addSlide.bind(pres);
   const newSlide = (masterName, kind, title) => {
@@ -399,10 +474,12 @@ export function makeLib(config = {}, opt = {}) {
     const addText = s.addText.bind(s);
     s.addText = (text, o = {}) => {
       if (!(o && o.placeholder === 'title')) { const t = flatten(text); if (t) rec.texts.push({ role, text: t, h: helper }); }
-      return addText(text, o);
+      // keepType: lines the tool itself sets small (refs, disclosure, licence, signature)
+      const { keepType, ...rest } = o || {};
+      return keepType || rest.placeholder ? addText(text, rest) : addText(...setSentences(text, rest, setting));
     };
     const addTable = s.addTable.bind(s);
-    s.addTable = (rows, o) => { rec.tables.push(rows.map((r) => r.map((c) => flatten(c && typeof c === 'object' && !Array.isArray(c) ? c.text : c)))); return addTable(rows, o); };
+    s.addTable = (rows, o) => { rec.tables.push(rows.map((r) => r.map((c) => flatten(c && typeof c === 'object' && !Array.isArray(c) ? c.text : c)))); return addTable(setting ? rows.map((r) => r.map(setCell)) : rows, o); };
     const addNotes = s.addNotes.bind(s);
     s.addNotes = (n) => { rec.notes = rec.notes ? `${rec.notes}\n${n}` : String(n); return addNotes(n); };
     const addImage = s.addImage.bind(s);
@@ -432,7 +509,7 @@ export function makeLib(config = {}, opt = {}) {
     withRole('refs', () => used.forEach((d) => {
       // The label is a word, not a colour: ink bold label, chrome text. 10.5pt is the floor (no shrink).
       s.addText([{ text: `${d.label}  `, options: { bold: true, color: P.ink } }, { text: String(r[d.key]), options: { color: P.chrome } }],
-        { isTextBox: true, x, y: LAYOUT.refsY, w, h: LAYOUT.refsH, fontSize: FS.chrome, margin: 0, valign: 'top', lang: 'ja-JP', lineSpacingMultiple: 0.95 });
+        { isTextBox: true, x, y: LAYOUT.refsY, w, h: LAYOUT.refsH, fontSize: FS.chrome, margin: 0, valign: 'top', lang: 'ja-JP', lineSpacingMultiple: 0.95, keepType: true });
       x += w + 0.12;
     }));
   };
@@ -612,7 +689,7 @@ export function makeLib(config = {}, opt = {}) {
     if (signature) L.T(s, signature, { x: 8.2, y: 6.12, w: 4.5, h: 0.45, fontSize: FS.chrome, fontFace: MONO, color: P.chrome, margin: 0, valign: 'middle', align: 'right' });
     if (o.date) L.T(s, o.date, { x: 8.2, y: 6.55, w: 4.5, h: 0.3, fontSize: 12, color: P.ink, margin: 0, valign: 'middle', align: 'right' });
     const disclosure = o.disclosure === undefined ? AI_DISCLOSURE : o.disclosure;
-    if (disclosure) L.T(s, disclosure, { x: 0.9, y: 6.7, w: 11.8, h: 0.32, fontSize: FS.chrome, color: P.chrome, margin: 0, valign: 'middle' });
+    if (disclosure) L.T(s, disclosure, { keepType: true, x: 0.9, y: 6.7, w: 11.8, h: 0.32, fontSize: FS.chrome, color: P.chrome, margin: 0, valign: 'middle' });
     if (o.notes) s.addNotes(o.notes);
     return s;
   };
@@ -645,7 +722,7 @@ export function makeLib(config = {}, opt = {}) {
       L.T(s, [{ text: l.url, options: { color: K.link, hyperlink: { url: l.url } } }], { x: 0.9 + lw, y: linksY + i * pitch, w: rw - lw, h: lh, fontSize: 12, margin: 0, valign: 'middle' });
     });
     const licY = Math.max(6.3, linksY + links.length * pitch + 0.1);
-    if (o.license) L.T(s, o.license, { x: 0.9, y: licY, w: rw, h: 7.15 - licY, fontSize: FS.chrome, color: P.chrome, margin: 0, valign: 'top' });
+    if (o.license) L.T(s, o.license, { keepType: true, x: 0.9, y: licY, w: rw, h: 7.15 - licY, fontSize: FS.chrome, color: P.chrome, margin: 0, valign: 'top' });
     if (fig) L.loop(s, Object.assign({}, fig, { labels: false }), { x: 10.25, y: 4.4, w: 2.45, h: 2.0 });
     if (signature) L.T(s, signature, { x: 9.6, y: 6.85, w: 3.1, h: 0.3, fontSize: FS.chrome, fontFace: MONO, color: P.chrome, margin: 0, valign: 'middle', align: 'right' });
     if (o.notes) s.addNotes(o.notes);
@@ -716,9 +793,9 @@ export function makeLib(config = {}, opt = {}) {
     delete rest.kind; delete rest.lineColor;
     // transparency belongs to the fill; left at the top level it would make the text transparent too
     const size = o.kind === 'human' ? Math.max(o.fontSize || 16, HUMAN_MIN_PT) : o.fontSize || 14; // paper text on human.500: bold 18pt+
-    s.addText(text, Object.assign({ lang: 'ja-JP', shape: SH.ROUNDED_RECTANGLE, rectRadius: 0.08, line: { color: lineColor, width: 1 }, color: o.color || K[bk.color], bold: o.kind === 'human' || o.bold === undefined ? true : o.bold, align: o.align || 'center', valign: 'middle', margin: 0.06 }, rest, { fontSize: size, transparency: undefined, fill: { color: fill, transparency: o.transparency || 0 } },
+    s.addText(text, Object.assign({ lang: 'ja-JP', shape: SH.ROUNDED_RECTANGLE, rectRadius: 0.08, line: { color: lineColor, width: 1 }, color: o.color || K[bk.color], bold: o.kind === 'human' || o.bold === undefined ? true : o.bold, align: o.align || 'center', valign: 'middle', margin: BOX_INSET }, rest, { fontSize: size, transparency: undefined, fill: { color: fill, transparency: o.transparency || 0 } },
       // keep the text clear of the person mark: a right inset as wide as the mark (margins in pt: left, right, bottom, top)
-      bk.person ? { margin: ((m) => [m, m + 22, m, m])(typeof o.margin === 'number' ? o.margin : 4) } : {}));
+      bk.person ? { margin: ((m) => [m, m + 22, m, m])(typeof o.margin === 'number' ? o.margin : BOX_INSET) } : {}));
     if (bk.person) L.person(s, o.x + o.w - 0.3, o.y + o.h - 0.3, 0.2, bk.fill === 'human' ? P.paper : P.humanMark); // the mark sits on top of the face
   };
 
