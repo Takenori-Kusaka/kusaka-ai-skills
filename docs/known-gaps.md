@@ -18,6 +18,9 @@
 | html-report、before-after-eval | スキルとしての呼び出しの記録は無い。効いた事実を根拠に、持ち主が作ると決めた | 3(使われなかったもの) |
 | `plugins/delivery/skills/before-after-eval` | 別の題材で動かしたのは、関数を直接呼ぶ測定と DB の実行計画と SQL の本数まで。HTTP の負荷(到着率一定、同時の上限)と、検査の前後(`references/method.md` の 3、5、6 節)は、別の題材でたどっていない | 1 の 3 |
 | cold-read、understanding-gaps、comparison-doc、pre-ship-check、session-cost、retrospective-facts | 振り返りの学びから足した手順と観点(用語と分量の観点、打ち切りの示し方、拾う元 5〜7、設定の表と費用の積み方、選び方と別の読み手、見積もりと対照、問いの入力)は、足した形で、新しい仕事に使っていない。understanding-gaps だけは、架空の題材で手順を 1 回たどった | 1 の 3 |
+| `plugins/orchestration` | 移行の全体と、課題を任せる手順の全体を、仕事でも別の題材でも通していない。1 回ずつ確かめたのは、起動、再開、打ち切り、禁止の規則だけ。持ち主が作ると決めた | 1 の 3、3(使われなかったもの) |
+| `plugins/orchestration` | Kiro CLI という特定の製品の名前とコマンドを、手順に書く。メンバーの CLI が題材ではなく前提なので、`compatibility` と使わない場面に書いた。Windows の Git Bash 以外では動かしていない | 2(題材は抽象に)、1 の 3 |
+| `plugins/orchestration` | Kiro の文書と規約の記述は 2026-12-03 の時点で、スキルにするときに開き直したのは、コマンドの囲いと、導入の頁だけ | — |
 | `docs/design-policy.md` の 4 節 | 使った記録の置き場(`docs/usage.md`)を定めたが、まだ 1 行も無い。効果の測り方を書いたが、測っていない | 4 |
 | `docs/design-policy.md` | 2 節の数と 4 節の語は、持ち主の定義を AI が数と語に直したもので、持ち主が本文を確かめていない | 1 |
 | 全部のスキル | 「経験 1 件」か「経験 複数」で、あり・なしを比べたものは無い | 4 |
