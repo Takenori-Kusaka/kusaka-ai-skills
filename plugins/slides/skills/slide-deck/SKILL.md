@@ -88,4 +88,4 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 
 文の組み(行間、項目の間、大きさの下限)だけは、値を道具に入れる前と後を 18 本ずつ比べた(2026-12、Claude Opus 5.6、架空の文書 3 つ)。違反のある資料は、行送り 18/18 → 2/18、項目の間 10/11 → 0/6、文字の大きさ 18/18 → 9/18。測ったのは値が守られたかで、読みやすさではない。測った版と、いまの版は、当てる範囲が違う(違いの一覧は kusaka-brand の `research/07-slide-text-setting.md`)。記録: <https://github.com/Takenori-Kusaka/ai-slide-layout-basics-casestudy> の `results/tools.md`。
 
-主役の選び方は、この道具を使わない依頼に文で足すと、最初に目が行く所が題と合う枚が 35% から 78% に増えた(2026-12、Claude Opus 5.6、架空の文書 3 つ、選んだのは AI)。題の数字だけの箱を外れに数えると 34% と 63%。このスキルの中に置いた形は測っていない。記録: <https://github.com/Takenori-Kusaka/ai-slide-visual-hierarchy-casestudy> の `results/summary.md`・`results/extra.md`。
+主役の選び方は、この道具を使わない依頼に文で足すと、最初に目が行く所が題と合う枚が 35% から 78% に増えた(2026-12、Claude Opus 5.6、架空の文書 3 つ、選んだのは AI)。題の数字だけの箱を外れに数えると 34% と 63%、さらに証拠が表の外の枚に絞ると 33% と 42% で、差があるとは言えない。採点の指示と足した文が、ほぼ同じ分け方だったので、どこまでが文の効き目かは分けられない。この道具の前の版で作った資料は 24% で、依頼文だけより低かった。選び方の文は、測ったもの(同じ記録の `prompts/where.md`)から言い方と決まりを少し変えてあり、このスキルの中に置いた形は測っていない。記録: <https://github.com/Takenori-Kusaka/ai-slide-visual-hierarchy-casestudy> の `results/summary.md`・`results/casestudy.md`・`results/tools.md`。

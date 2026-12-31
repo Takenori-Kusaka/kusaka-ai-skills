@@ -48,6 +48,7 @@
 | 行動を求める呼びかけ、文の中の太字の強調を書かない | [authoring.md](authoring.md) 1 節「言葉」、brand `02-typography.md` 4 節 |
 | スライドの文は「である」か体言止め、ノートは「です・ます」 | [authoring.md](authoring.md) 1 節「言葉」 |
 | 時点を書く(「最新」「現在」を単独で使わない) | [authoring.md](authoring.md) 1 節「言葉」、brand `03-voice-and-tone.md` 2.5 |
+| 主役を題の型から選ぶ、題の数字だけの箱を足さない | [authoring.md](authoring.md) 1 節「主役の選び方」 |
 | 辿れない出典、作る側のラベルを面に載せない | [authoring.md](authoring.md) 1 節「面に載せるもの、載せないもの」 |
 | 規定の強さ・値の種類・条件・未確定を変えない | [authoring.md](authoring.md) 2 節、[factcheck.md](factcheck.md) |
 | 正本に無いものを作らない、正本の語の扱い | [canon-rules.md](canon-rules.md) |
