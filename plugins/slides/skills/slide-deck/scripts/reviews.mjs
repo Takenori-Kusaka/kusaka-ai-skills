@@ -33,9 +33,18 @@ function cells(line) {
   return t.slice(1, -1).split(/(?<!\\)\|/).map((c) => c.trim());
 }
 
+// "題 4", "題４" and "**題4**" are the same number as "題4"
+const plainNo = (x) => x.normalize('NFKC').replace(/[\s*_`]/g, '');
+const NO_WORDS = /^(特に)?(なし|無し|無い)(?=$|[\s。、.,(（])|^[-—―ー]*$/;
+
+/** Whether a reader's output holds the table of titles read before the pictures (rows 題1, 題2 …). */
+export const hasTitleTable = (markdown) => String(markdown || '').split(/\r?\n/).some((l) => /^題\d+$/.test(plainNo(cells(l)?.[0] || '')));
+
 /**
  * The findings a reviewer wrote, read from the tables of the output.
  *   reader:    a row whose first cell is a slide number, when the row says 言えない or its verdict cell holds △ or × → id "S<number>"
+ *              a row 題<number> (the titles read before the pictures) with △, × or 言えない → id "題<number>". An output that has
+ *              such rows also gives the unclear words of the first six slides, whatever their verdict → id "S<number>"
  *   factcheck: every row whose first cell is an item number ("3", "A3") → id as written
  * Returns { ids: [{ id, summary }], problems: [..] }. A repeated id is a problem: the record could not tell the two apart.
  */
@@ -44,15 +53,19 @@ export function parseFindings(markdown, kind) {
   const problems = [];
   if (kind === 'design') return { ids, problems };
   const seen = new Set();
-  for (const line of String(markdown || '').replace(/\r\n/g, '\n').split('\n')) {
+  const lines = String(markdown || '').replace(/\r\n/g, '\n').split('\n');
+  const titles = kind === 'reader' && hasTitleTable(markdown); // an output in the older form is read as before
+  for (const line of lines) {
     const c = cells(line);
     if (!c || c.length < 2 || c.every((x) => /^:?-+:?$/.test(x))) continue;
     let id = null;
     if (kind === 'reader') {
-      if (!/^\d+$/.test(c[0])) continue;
+      const no = titles ? plainNo(c[0]) : c[0];
+      if (!/^題?\d+$/.test(no)) continue;
       const verdict = c.at(-1);
-      if (!(/[△×✕]/.test(verdict) || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
-      id = `S${c[0]}`;
+      const words = titles && /^[1-6]$/.test(no) && c.length > 3 && !NO_WORDS.test(c[2]);
+      if (!(/[△×✕]/.test(verdict) || words || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
+      id = no.startsWith('題') ? no : `S${no}`;
     } else {
       if (!/^[A-Za-z]{0,3}\d+$/.test(c[0])) continue;
       id = c[0];
@@ -159,6 +172,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
       if (ledger.rounds.some((r) => r.file === file)) throw new Error(`${file} は、もう記録にあります。同じ出力を 2 回足しません`);
       const parsed = parseFindings(text, kind);
       for (const p of parsed.problems) console.error(`  ⚠ ${p}`);
+      if (kind === 'reader' && !hasTitleTable(text)) console.error('  ⚠ 題だけの表(番号は 題1、題2 …)が見つかりません。冒頭の題と、○ の枚の分からない語は、記録に入りません(references/review.md 1 節)');
       ledger.rounds.push({ kind, file, reviewedSha256: sha, findings: parsed.ids.map((x) => ({ id: x.id, summary: x.summary, decision: null, reason: '' })) });
       ledger.fixedInSha256 = null;
       writeLedger(topic, ledger);
