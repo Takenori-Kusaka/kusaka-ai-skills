@@ -1,6 +1,6 @@
 {
   "name": "kusaka-ai-skills",
-  "description": "AI と進める仕事で使う、手順と道具のスキル。構成図、成果物の確認、設計の判断と比較、仕事の区切りの集計と引き渡し、スライド、記事の執筆",
+  "description": "AI と進める仕事で使う、手順と道具のスキル。構成図、成果物の確認、設計の判断と比較、仕事の区切りの集計と引き渡し、スライド、記事の執筆、作業を別の CLI に任せる体制",
   "owner": {
     "name": "takenori-kusaka"
   },
@@ -34,6 +34,11 @@
       "name": "writing",
       "source": "./plugins/writing",
       "description": "決まった読み手に向けた記事や説明の文章を、主張を先に決めてから書き、文章として読めるかを別の読み手に見てもらう"
+    },
+    {
+      "name": "orchestration",
+      "source": "./plugins/orchestration",
+      "description": "役割セッションをリーダーに格上げし、手を動かす作業を Kiro CLI のメンバーに任せて、成果物を自分で確かめる"
     }
   ]
 }

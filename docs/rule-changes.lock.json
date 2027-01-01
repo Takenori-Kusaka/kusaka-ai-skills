@@ -1,5 +1,5 @@
 {
-  "record": "RC7",
+  "record": "RC8",
   "files": {
     "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
     "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
@@ -9,6 +9,8 @@
     "plugins/design/skills/comparison-doc/references/template.md": "040d94930b4f528518bebbbba1b13dcff3436540944c0376c53e706789d6b88a",
     "plugins/design/skills/comparison-doc/scripts/check_comparison.py": "cd89e8b3e8376f990335c8e9a7d533ec38681c0fb7f09f57bc3b914d0129605b",
     "plugins/diagrams/skills/architecture-diagram/scripts/check_drawio.py": "22d157ea455a36b6ae438a35fd7b8bf2a6cd9d52c16e999a1bec98fe28385c51",
+    "plugins/orchestration/skills/delegate-and-verify/references/acceptance-by-role.md": "6f30cb71f55f754d47524d210e49c05f172e57e84fc724c2aac3404253d50c76",
+    "plugins/orchestration/skills/delegate-and-verify/references/file-templates.md": "09874f9de97cebafcda29169c11e0141803b522c642a5742dc9c57091266dc05",
     "plugins/review/skills/cold-read/references/request-templates.md": "ed31d0cc16f2dcb46810bab46d4d1b94a8657d77e8fc088274fa118e5f0cdb53",
     "plugins/review/skills/cold-read/scripts/compare_size.py": "d6a3d3e4099c567920f6171f7bfa70081100790530fbd382fb30b8978b5dcbe2",
     "plugins/review/skills/review-findings/references/record-template.md": "1af39dbfdfabe517b558d5cc001811d39adb16d569055afb5c7b5f7b8a505a4a",

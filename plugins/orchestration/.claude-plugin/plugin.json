@@ -1,0 +1,7 @@
+{
+  "name": "orchestration",
+  "description": "役割セッションをリーダーに格上げし、手を動かす作業を Kiro CLI のメンバーに任せて、成果物を自分で確かめる",
+  "version": "0.1.0",
+  "author": { "name": "Takenori Kusaka" },
+  "license": "CC-BY-4.0"
+}

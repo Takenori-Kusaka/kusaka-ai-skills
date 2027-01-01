@@ -54,6 +54,15 @@ AI のコーディングエージェントと進める仕事で使う、手順�
 | `article-write` | 決まった読み手に向けた記事や説明の文章を書くとき、書き直すとき。本文の前に主張を 1 文で決めて承認を得て、読み手の問いの順に組み立て、別の読み手 3 つに読ませて、指摘の全件に採否を付ける | 経験 1 件。手順の全体を通して使った記録は無い。持ち主が作ると決めた |
 | `editorial-read` | 記事や説明の文章を、人に見せる前。書き手と別の読み手に、本文と読みやすさの基準だけを読ませて、主張が言えるか、要らない文がどれだけあるかを答えさせる | 経験 1 件。持ち主が作ると決めた |
 
+### orchestration
+
+前提: Claude Code をリーダー、Kiro CLI をメンバーに使う。Kiro のログインが要り、ソースコードを Kiro へ送ることになる。効果(利用枠が減るか、質が保たれるか)は測っていない。
+
+| スキル | いつ使うか | 根拠 |
+| --- | --- | --- |
+| `leader-setup` | 役割ごとの Claude Code のセッションを、頼む・確かめる・渡すだけのリーダーに変え、手を動かす作業を Kiro CLI のメンバーに任せる体制へ移すとき。調査、定義、試運転、見直し、元に戻す方法を持つ | 経験 1 件(小さな試し用の課題で、起動、再開、打ち切り、禁止の規則を 1 回ずつ)と、外部の根拠。移行の全体を通した記録は無い |
+| `delegate-and-verify` | リーダーが、1 つの課題をメンバーに任せるとき。依頼書を書き、起動し、成果物を自分で動かして確かめ、差し戻すか次の役割へ渡す | 同上。本番の課題で通した記録は無い |
+
 ## 取り込み方
 
 必要なスキルだけを選ぶ。最初から全部を入れない。
@@ -84,7 +93,7 @@ claude plugin marketplace add Takenori-Kusaka/kusaka-ai-skills
 claude plugin install review@kusaka-ai-skills
 ```
 
-プラグインの名前は、`diagrams`、`review`、`design`、`delivery`、`slides` である。入れたスキルは、`/review:cold-read` のように、プラグインの名前を前に付けて呼ぶ。
+プラグインの名前は、`diagrams`、`review`、`design`、`delivery`、`slides`、`writing`、`orchestration` である。入れたスキルは、`/review:cold-read` のように、プラグインの名前を前に付けて呼ぶ。
 
 ### 直すとき
 
@@ -109,8 +118,9 @@ node scripts/lint-skills.mjs
 ## 確かめたこと、確かめていないこと
 
 - AI が確かめた: 各スキルのスクリプトを、元になった仕事と別の題材で 1 回動かした。スクリプトの無いスキルは、別の題材で、手順を 1 回たどった。`scripts/lint-skills.mjs` と `scripts/skills-sync.mjs` を実行した。understanding-gaps は、架空の題材で手順を最初から最後まで 1 回たどった
+- orchestration は、上に当てはまらない。別の題材で手順をたどっていない。確かめたのは、Kiro CLI 3.8.1 の、モデルを動かさないコマンド(定義の検証、一覧)と、出典の側で行った小さな試運転だけ
 - 確かめていない: 人による確認(全部のファイル)。スキルを、新しい仕事で、最初から最後まで使った結果。上の取り込みのコマンドのうち、GitHub から取得するもの(このリポジトリを、まだ公開していない時点で書いた)
 
 ## ライセンス
 
-コードは MIT License(`LICENSE`)、文書は CC BY 4.0(`LICENSE-docs`)である。図の中の、提供元のアイコンの権利は、それぞれの提供元にある。
+コードは MIT License(`LICENSE`)、文書は CC BY 4.0(`LICENSE-docs`)である。orchestration の 2 つのスキルは、[agent-orchestration-guide](https://github.com/Takenori-Kusaka/agent-orchestration-guide) の付録 A(版 0.7、CC BY 4.0)を組み直したもので、CC BY 4.0 である。図の中の、提供元のアイコンの権利は、それぞれの提供元にある。
