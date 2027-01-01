@@ -52,7 +52,7 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 1. **準備する。** `references/setup.md` を読み、依存、ブランドのトークンの写し、`slides/<題材>/deck.json` を用意する。`node <scripts>/build.mjs --help` が出ることを確かめる
 2. **読み手と用途を聞く(関門)。** 依頼者に聞いて `brief.md` を書く。読み手の人物像のスキルを読み込む(無ければ作る)。元の文書の版を控える。依頼者が、brief と人物像を確かめる
 3. **問いを洗い出す。** 読み手が出す質問・懸念・反論を、言われ方のまま `questions.md` に集め、重さを付ける
-4. **構成案を作る(関門)。** 問いから Part を立て、枚ごとに、題(主張の 1 文)・そこから言えること・伝えることの種類と型・証拠 1 つ・元の文書の根拠を `outline.md` に書く。元の文書の章の順になぞらない。依頼者が承認する
+4. **構成案を作る(関門)。** 問いから Part を立て、枚ごとに、題(主張の 1 文)・そこから言えること・伝えることの種類と型・証拠 1 つ・主役・元の文書の根拠を `outline.md` に書く。元の文書の章の順になぞらない。依頼者が承認する
 5. **1 Part を試作する(関門)。** `references/authoring.md` を読んで(元の文書が標準・仕様のような正本なら `references/canon-rules.md` も)1 Part を書き、検査の警告(SL15・SL16)を 0 にし、意匠の読み手の点検(`references/review.md`)を通し、画像にして見せる。依頼者が承認した Part が、量産のお手本になる
 6. **量産する。** Part ごとに書き手へ、`references/process.md` の雛形で依頼する。書き手は、担当の範囲の元の文書を全文読み、事実の出どころを `reviews/verify_pNN.md` に残す
 7. **点検する(1 回目)。** 次の 3 つを並行して行う。読者役の点検と、意匠の読み手の点検(`references/review.md`)。元の文書との照合(`references/factcheck.md`。書き手と別の担当)。あわせて `node <scripts>/check.mjs <題材> --human` を実行する
@@ -87,3 +87,5 @@ compatibility: Node.js 20 以上と npm のパッケージ(pptxgenjs、jszip、r
 経験 複数。題材の違う 2 つの仕事で、この手順と道具を使った。手順の全体は、あり・なしを同じ条件で比べていない。効果は言い切らない。
 
 文の組み(行間、項目の間、大きさの下限)だけは、値を道具に入れる前と後を 18 本ずつ比べた(2026-12、Claude Opus 5.6、架空の文書 3 つ)。違反のある資料は、行送り 18/18 → 2/18、項目の間 10/11 → 0/6、文字の大きさ 18/18 → 9/18。測ったのは値が守られたかで、読みやすさではない。測った版と、いまの版は、当てる範囲が違う(違いの一覧は kusaka-brand の `research/07-slide-text-setting.md`)。記録: <https://github.com/Takenori-Kusaka/ai-slide-layout-basics-casestudy> の `results/tools.md`。
+
+主役の選び方は、この道具を使わない依頼に文で足すと、最初に目が行く所が題と合う枚が 35% から 78% に増えた(2026-12、Claude Opus 5.6、架空の文書 3 つ、選んだのは AI)。題の数字だけの箱を外れに数えると 34% と 63%、さらに証拠が表の外の枚に絞ると 33% と 42% で、差があるとは言えない。採点の指示と足した文が、ほぼ同じ分け方だったので、どこまでが文の効き目かは分けられない。この道具の前の版で作った資料は 24% で、依頼文だけより低かった。選び方の文は、測ったもの(同じ記録の `prompts/where.md`)から言い方と決まりを少し変えてあり、このスキルの中に置いた形は測っていない。記録: <https://github.com/Takenori-Kusaka/ai-slide-visual-hierarchy-casestudy> の `results/summary.md`・`results/casestudy.md`・`results/tools.md`。

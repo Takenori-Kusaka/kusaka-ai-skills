@@ -1,5 +1,5 @@
 {
-  "record": "RC5",
+  "record": "RC6",
   "files": {
     "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
     "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
@@ -17,7 +17,7 @@
     "plugins/slides/skills/slide-deck/references/checks.md": "29b817b340ceed812322998fc6fbce17e019329abf4f7bbf70a142503586cd95",
     "plugins/slides/skills/slide-deck/references/factcheck.md": "fb1c91efd08f5545dd616fca1492c5f92863ba3f73399f1de76746356594d5d6",
     "plugins/slides/skills/slide-deck/references/review.md": "4ad073f427d70669d57804d30d8a13cfc4cdce62dc6040546309473cc1ad43fa",
-    "plugins/slides/skills/slide-deck/references/rules.md": "f8ade23b522f2680d2a0b645da20913a7f119ae369ca92ccc98869dada8a2fcc",
+    "plugins/slides/skills/slide-deck/references/rules.md": "3cc13c38a1f31f2c04d76cd12e4ddad0e9c9caeeb3c780a05f3fbb364bb4b50f",
     "plugins/slides/skills/slide-deck/scripts/check.mjs": "57fc81aa99dd2d63269f96b0dbac09d579ffd24d5bdd048a03d5f8a1dcff8925",
     "plugins/slides/skills/slide-deck/scripts/policies/disclosure.json": "fd5f61bafeef70664d63394b2a41f0e0a45429458738157b1e221f362c3932c5",
     "plugins/slides/skills/slide-deck/scripts/policies/expressions.json": "ec2552b4b17bf9cb57209e539ee48de7b7cf7c1851cf8ac36d4f1f1eb1c55162",
