@@ -22,7 +22,7 @@
 見た目の定義(色、書体、版面、密度)の正本は kusaka-brand である。このスキルは、値を持たない。道具は、利用する側のリポジトリにある写しから読む。
 
 - 読むファイル: `brand/dist/tokens.flat.json`。環境変数 `SLIDES_TOKENS` で、ルートからの相対のパスを変えられる
-- 読むトークン: `slide.color.*`、`slide.fontSize.*`、`slide.density.*`、`color.*`。`slide.*` を含まない版の写しでは、組み立てが止まる
+- 読むトークン: `slide.color.*`、`slide.fontSize.*`、`slide.density.*`、`slide.text.*`、`color.*`。`slide.*` を含まない版の写しでは、組み立てが止まる。`slide.text.*` だけが無い版(0.2.0 以前)では、文の組み(行間、項目の間、文の大きさの下限)を入れない。箱の中の余白とページ番号の高さは、写しの版によらず変わる
 - 版面・型・部品・密度の規則の文書は、kusaka-brand の `brand/08-slides.md` と `brand/09-calm.md` である。写しには含まれないので、kusaka-brand で読む
 - 写しの版は、利用する側の `brand/manifest.json` で確かめる。写しを、利用する側で直さない
 
@@ -62,6 +62,7 @@
 | `coverFigure` | 表紙と最終ページの図。`{ "steps": [{ "t": "名前", "kind": "human" か "machine" } を 4 つ], "gates": 0〜3 }`。無ければ図を描かない |
 | `reader` | SL12〜SL14 の閾値の上書き。`{ "faceMin", "proseMin", "notesExplain", "knownTerms": [説明の要らない略語] }` |
 | `density` | SL15・SL16 の上限の上書き(`slide.density.*` のキーの名前で) |
+| `text` | 文の組みの上書き(`slide.text.*` のキーの名前で。`null` にすると、その値を入れない)。会議室で映す資料は `{ "sentenceMin": 18 }`。0.3.0 より前の写しで作った原稿は、組み直すと文が箱からあふれることがある。先に `{ "lineMultiple": null, "itemGap": null, "sentenceMin": null }` を書いてから、写しを新しくする(文は前と同じに組まれる)。外すときは、1 題材ずつ `qa.ps1` を流す |
 | `canonTerms` | 正本の語のうち、煽りの語の型に当たるもの(`["絶対に省かない"]`)。面の文の、この句の中の当たりは SL2 で指摘せず、件数を出す。句で書き、語だけを書かない |
 | `accept` | SL16 の「同じ型が続く」を、Part と理由つきで承知する(`references/checks.md`) |
 
@@ -111,7 +112,7 @@ powershell -ExecutionPolicy Bypass -File <scripts>/export.ps1 -Topic <題材>   
 - どの `.mjs` も `--help` を持つ
 - 原稿を直したら `run.mjs` を流す。`build`・`meta`・`check` を手で並べると、`meta` の書き直しを忘れて SL7 が鳴る。`--qa` は PowerPoint を開くので、ほかに PowerPoint を使う道具を動かしていないときだけ付ける
 - 原稿(Part のコード、`deck.json`、題材の `.md`)の文を機械で置き換えるときは、`replace.mjs` を使う。`edits.json` に `[{ "old": "前の文", "new": "後の文" }]` を UTF-8 で書く。各 `old` がちょうど 1 回出ること、置き換えた後に `.mjs` が `node --check`、`.json` が `JSON.parse` を通ることを確かめてから書き、満たさなければ何も書かない。読み書きは UTF-8 に固定し、改行と BOM を保つ。自作の置き換え(エスケープの `\n` が本物の改行になる、端末の文字コードで書き込む)は、原稿を壊す
-- `replace.mjs` の試験は `node --test <scripts>/tests/` で動く
+- 道具の試験は `node --test <scripts>/tests/` で動く。組み立てた .pptx を読む 5 件は、pptxgenjs とトークンの写しのあるフォルダを `SLIDES_ROOT` に渡したときだけ動く
 - `lib.mjs`(ヘルパー)、`deck.mjs`(題材の読み込み)、`theme.mjs`(テーマの書き込み)、`support.mjs`(報告と型の読み込み)は、ほかの道具が読む部品で、直接は実行しない
 - `.ps1` には、Windows の形の絶対パスが要る。WSL の中の場所(`\\wsl.localhost\…`)にある pptx は、PowerPoint が開けない。Windows のドライブに置いて実行する
 - pptx を PowerPoint で開いたまま `build.mjs`(`run.mjs`)を実行すると、書けないファイルの名前と「閉じてから、もう一度実行」を出して止まる。PDF を開いたまま `export.ps1` を実行したときも同じ
