@@ -1,5 +1,5 @@
 {
-  "record": "RC4",
+  "record": "RC8",
   "files": {
     "plugins/delivery/skills/before-after-eval/references/doc-template.md": "83e09f05b8e29a7be8c0a4d9b6bda450daa507dd62d0aca5648b8a53db11a6df",
     "plugins/delivery/skills/html-report/scripts/check_report.py": "f865fa1d6992a83f564a3cafa4b3f32c5baf5c3cbc99cbe5e40719e7722dd0c4",
