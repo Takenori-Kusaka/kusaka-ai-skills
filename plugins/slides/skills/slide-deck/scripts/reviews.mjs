@@ -45,6 +45,7 @@ export const hasTitleTable = (markdown) => String(markdown || '').split(/\r?\n/)
  *   reader:    a row whose first cell is a slide number, when the row says 言えない or its verdict cell holds △ or × → id "S<number>"
  *              a row 題<number> (the titles read before the pictures) with △, × or 言えない → id "題<number>". An output that has
  *              such rows also gives the unclear words of the first six slides, whatever their verdict → id "S<number>"
+ *              every row 全<number> (a finding about the whole deck) → id "全<number>"
  *   factcheck: every row whose first cell is an item number ("3", "A3") → id as written
  * Returns { ids: [{ id, summary }], problems: [..] }. A repeated id is a problem: the record could not tell the two apart.
  */
@@ -60,12 +61,13 @@ export function parseFindings(markdown, kind) {
     if (!c || c.length < 2 || c.every((x) => /^:?-+:?$/.test(x))) continue;
     let id = null;
     if (kind === 'reader') {
-      const no = titles ? plainNo(c[0]) : c[0];
-      if (!/^題?\d+$/.test(no)) continue;
+      const whole = /^全\d+$/.test(plainNo(c[0]));
+      const no = titles || whole ? plainNo(c[0]) : c[0];
+      if (!whole && !/^題?\d+$/.test(no)) continue;
       const verdict = c.at(-1);
       const words = titles && /^[1-6]$/.test(no) && c.length > 3 && !NO_WORDS.test(c[2]);
-      if (!(/[△×✕]/.test(verdict) || words || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
-      id = no.startsWith('題') ? no : `S${no}`;
+      if (!(whole || /[△×✕]/.test(verdict) || words || c.slice(1).some((x) => /^「?言えない」?/.test(x)))) continue;
+      id = /^\d/.test(no) ? `S${no}` : no;
     } else {
       if (!/^[A-Za-z]{0,3}\d+$/.test(c[0])) continue;
       id = c[0];
@@ -112,6 +114,7 @@ export function checkLedger(ledger, { status = 'draft', sha, readFile = () => nu
       const at = `${where} の指摘 ${f?.id ?? '(番号なし)'}`;
       if (!DECISIONS.includes(f?.decision)) { open.push(f?.id); add(`${at}: decision が未記入です(fix: 直した / keep: 直さない)`); continue; }
       if (f.decision === 'keep' && [...String(f.reason || '').trim()].length < REASON_MIN) add(`${at}: 直さない理由(reason)を ${REASON_MIN} 字以上で書きます。理由を書けない指摘は、直します`);
+      if (f.decision === 'fix' && /^全/.test(f.id || '') && [...String(f.reason || '').trim()].length < REASON_MIN) add(`${at}: 全体の指摘は、直した枚の番号と、直した後の文(reason)を ${REASON_MIN} 字以上で書きます`);
     }
   });
   // A round that led to fixes changed the deck: someone other than the writer has to read the changed version.
@@ -173,6 +176,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
       const parsed = parseFindings(text, kind);
       for (const p of parsed.problems) console.error(`  ⚠ ${p}`);
       if (kind === 'reader' && !hasTitleTable(text)) console.error('  ⚠ 題だけの表(番号は 題1、題2 …)が見つかりません。冒頭の題と、○ の枚の分からない語は、記録に入りません(references/review.md 1 節)');
+      if (kind === 'reader' && !parsed.ids.some((x) => x.id.startsWith('全'))) console.error('  ⚠ 全体の指摘の行(番号は 全1、全2 …)が見つかりません。繰り返す型と足りない問いを、ほかの形で書いていないかを見ます(無ければ、このままでよい。references/review.md 1 節)');
       ledger.rounds.push({ kind, file, reviewedSha256: sha, findings: parsed.ids.map((x) => ({ id: x.id, summary: x.summary, decision: null, reason: '' })) });
       ledger.fixedInSha256 = null;
       writeLedger(topic, ledger);

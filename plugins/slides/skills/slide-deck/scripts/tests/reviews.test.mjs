@@ -154,3 +154,15 @@ test('published は、元の文書が未公開のままなら止まる。ready �
   assert.match(compareMeta(META, closed)[0].message, /元の文書.*は未公開です/);
   assert.deepEqual(compareMeta({ ...META, status: 'ready' }, closed), []);
 });
+
+test('全体の指摘(全1、全2 …)は、判定の欄が無くても読む。直したと書くなら、直した所が要る', () => {
+  const md = `${READER}\n\n| 番号 | 種類 | 中身 | 困ること |\n| --- | --- | --- | --- |\n| 全1 | 型 | 「主役」の説明が無い(3、4、22) | 読めない |\n| **全 2** | 足りない問い | どこに置くか | 始められない |`;
+  assert.deepEqual(parseFindings(md, 'reader').ids.map((x) => x.id), ['S1', 'S3', 'S4', '全1', '全2']);
+  const l = full();
+  l.rounds[0].findings.push(fix('全1'), { id: '全2', decision: 'fix', reason: '7 枚目に置き場所を 1 文で書いた' });
+  const e = errors(checkLedger(l, { status: 'ready', sha: C, readFile: (f) => (f === 'reviews/reader-1.md' ? md : readFile(f)) }));
+  assert.equal(e.length, 1);
+  assert.match(e[0], /全1.*直した枚の番号/);
+  assert.deepEqual(parseFindings(`| 題1 | 返却の話 | なし | ○ |\n${md}`, 'reader').ids.map((x) => x.id), ['S1', 'S3', 'S4', '全1', '全2']);
+  assert.deepEqual(parseFindings('| 全1 | 型 | 中身 | 困ること |', 'factcheck').ids, []);
+});
